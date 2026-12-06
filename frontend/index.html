@@ -10,7 +10,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Google Identity Services -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -169,18 +169,26 @@
         </div>
     </div>
 
-    <!-- Clean, Friendly App Header -->
+    <!-- Single Unified Glass Header -->
     <header class="app-header">
         <div class="header-container">
             <a href="index.html" class="brand" aria-label="SkinCare AI Home" data-target="home">
-                <span class="brand-logo">✨ SkinCare AI</span>
+                <span class="brand-logo">
+                    <span class="brand-icon-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                            <path d="M8 14h2l1.5-3 2 5 1.5-2h1"></path>
+                        </svg>
+                    </span>
+                    <span>SkinCare AI</span>
+                </span>
             </a>
-            <nav id="appViewNav" class="app-view-nav">
+            <nav id="appViewNav" class="app-view-nav" aria-label="Primary Views">
                 <button type="button" class="view-nav-btn active" data-target="home">Overview</button>
-                <button type="button" class="view-nav-btn" data-target="consult">AI Consultation</button>
-                <button type="button" class="view-nav-btn" data-target="regimen">Active Regimen</button>
+                <button type="button" class="view-nav-btn" data-target="consult">Consultation</button>
+                <button type="button" class="view-nav-btn" data-target="regimen">Regimen</button>
                 <button type="button" class="view-nav-btn" data-target="climate">Climate &amp; UV</button>
-                <button type="button" class="view-nav-btn" data-target="vanity">My Vanity &amp; Logs</button>
+                <button type="button" class="view-nav-btn" data-target="vanity">Vanity &amp; Logs</button>
                 <button type="button" class="view-nav-btn" data-target="lab">Ingredient Lab</button>
                 <button type="button" class="view-nav-btn" data-target="journey">Skin Journey</button>
             </nav>
@@ -188,8 +196,8 @@
                 <button type="button" id="themeToggle" class="theme-btn" onclick="toggleDarkMode()" aria-label="Toggle light or dark theme">
                     <span id="themeIcon">🌙</span>
                 </button>
-                <button type="button" id="openSettingsBtn" class="nav-icon-btn hidden" onclick="openSettingsModal()" title="Account &amp; Privacy Settings" aria-label="Account &amp; Privacy Settings">⚙️ Settings</button>
                 <button type="button" id="authModalBtn" class="auth-btn" onclick="openAuthModal()">Sign In</button>
+                <button type="button" id="openSettingsBtn" class="nav-icon-btn hidden" onclick="openSettingsModal()" title="Account &amp; Privacy Settings" aria-label="Account &amp; Privacy Settings">⚙️</button>
             </div>
         </div>
     </header>
@@ -197,95 +205,144 @@
     <!-- Main Content Area -->
     <main class="main-container">
 
-        <!-- View 1: Hero Homepage Overview & Feature Bento Grid -->
+        <!-- View 1: Executive Split Hero + Bento Grid Overview -->
         <section id="view-home" class="app-view active-view">
-            <div class="hero-home-block">
-                <div class="hero-badge-pill">✨ AI-Powered Dermatological Intelligence</div>
-                <h1 class="hero-title">Precision Skincare Engineered for Your Biology &amp; Climate.</h1>
-                <p class="hero-subtitle">
-                    Experience clinical-grade diagnostic intelligence: custom AM/PM formulation protocols, live GPS UV environmental defense, active ingredient conflict screening, and longitudinal barrier tracking.
-                </p>
-                <div class="hero-actions-row">
-                    <button type="button" class="primary-btn hero-primary-btn" data-target="consult">
-                        Start Skin Consultation →
-                    </button>
-                    <button type="button" class="secondary-ghost-btn hero-secondary-btn" data-target="climate">
-                        Check Live UV &amp; Climate
-                    </button>
+            <div class="hero-split-grid">
+                <!-- Left Column: Clinical Executive Hero -->
+                <div class="hero-left-col">
+                    <div class="hero-badge-pill">
+                        <span class="status-pulse-dot" aria-hidden="true"></span>
+                        <span>CLINICAL DERMATOLOGY ENGINE • V2.4</span>
+                    </div>
+                    <h1 class="hero-title">Precision Skincare Engineered for Your Biology.</h1>
+                    <p class="hero-subtitle">
+                        Dermatologist-calibrated AM/PM protocols powered by live GPS exposome telemetry, contraindication safety gates, and active conflict guardrails.
+                    </p>
+                    <div class="hero-actions-row">
+                        <button type="button" class="hero-primary-btn" data-target="consult">
+                            Start Skin Assessment →
+                        </button>
+                        <button type="button" class="hero-secondary-btn" data-target="climate">
+                            Live UV &amp; Exposome
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Clinical System Overview Card -->
+                <div class="hero-preview-card" aria-label="Clinical System Overview">
+                    <div class="preview-card-header">
+                        <div class="preview-header-left">
+                            <span class="preview-eyebrow">SYSTEM TELEMETRY</span>
+                            <h2 class="preview-title">Clinical System Overview</h2>
+                        </div>
+                        <span class="preview-live-pill">LIVE</span>
+                    </div>
+                    <div class="telemetry-pillar-list">
+                        <div class="telemetry-pillar-row" data-target="climate">
+                            <div class="pillar-icon-wrap pillar-sky" aria-hidden="true">☀️</div>
+                            <div class="pillar-info">
+                                <span class="pillar-name">Exposome Telemetry</span>
+                                <span class="pillar-meta">Real-Time UV &amp; Humidity Sync</span>
+                            </div>
+                            <span class="pillar-status status-active">Active</span>
+                        </div>
+                        <div class="telemetry-pillar-row" data-target="consult">
+                            <div class="pillar-icon-wrap pillar-emerald" aria-hidden="true">🛡️</div>
+                            <div class="pillar-info">
+                                <span class="pillar-name">Contraindication Gate</span>
+                                <span class="pillar-meta">Pregnancy &amp; Allergen Filtering</span>
+                            </div>
+                            <span class="pillar-status status-protected">Protected</span>
+                        </div>
+                        <div class="telemetry-pillar-row" data-target="lab">
+                            <div class="pillar-icon-wrap pillar-indigo" aria-hidden="true">⚡</div>
+                            <div class="pillar-info">
+                                <span class="pillar-name">Regimen Protocol</span>
+                                <span class="pillar-meta">AM/PM Active Conflict Guard</span>
+                            </div>
+                            <span class="pillar-status status-ready">Ready</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- 6-Card Interactive Feature Bento Grid -->
+            <!-- Bottom 3x2 Interactive Bento Grid -->
             <div class="bento-nav-grid">
-                <div class="bento-nav-card card selectable-tile" data-target="consult">
-                    <div class="bento-card-header">
-                        <span class="bento-icon">🔬</span>
-                        <span class="bento-chip">Diagnostic</span>
+                <div class="bento-nav-card selectable-tile" data-target="consult">
+                    <div class="bento-card-top">
+                        <div class="bento-icon-badge tone-navy">🔬</div>
+                        <div>
+                            <h3 class="bento-title">AI Consultation</h3>
+                            <p class="bento-desc">Calibrated AM/PM protocols with selfie biome &amp; safety gate screening.</p>
+                        </div>
                     </div>
-                    <h3 class="bento-title">AI Skin Consultation</h3>
-                    <p class="bento-desc">Formulate a clinical AM/PM protocol calibrated to your skin biome, barrier condition, and contraindication safety gate.</p>
                     <div class="bento-action-row">
-                        <span class="bento-link">Start Consultation →</span>
+                        <span class="bento-link">Open Module →</span>
                     </div>
                 </div>
 
-                <div class="bento-nav-card card selectable-tile" data-target="regimen">
-                    <div class="bento-card-header">
-                        <span class="bento-icon">☀️🌙</span>
-                        <span class="bento-chip">Protocol</span>
+                <div class="bento-nav-card selectable-tile" data-target="regimen">
+                    <div class="bento-card-top">
+                        <div class="bento-icon-badge tone-emerald">☀️</div>
+                        <div>
+                            <h3 class="bento-title">Active Regimen</h3>
+                            <p class="bento-desc">Structured morning/evening routine steps, streak ring &amp; PDF export.</p>
+                        </div>
                     </div>
-                    <h3 class="bento-title">Active Regimen</h3>
-                    <p class="bento-desc">View your prescribed clinical steps, track daily adherence rings, maintain your 30-day streak, and export reports.</p>
                     <div class="bento-action-row">
-                        <span class="bento-link">Open Regimen →</span>
+                        <span class="bento-link">Open Module →</span>
                     </div>
                 </div>
 
-                <div class="bento-nav-card card selectable-tile" data-target="climate">
-                    <div class="bento-card-header">
-                        <span class="bento-icon">⛅</span>
-                        <span class="bento-chip">Telemetry</span>
+                <div class="bento-nav-card selectable-tile" data-target="climate">
+                    <div class="bento-card-top">
+                        <div class="bento-icon-badge tone-sky">⛅</div>
+                        <div>
+                            <h3 class="bento-title">Climate &amp; UV</h3>
+                            <p class="bento-desc">Live GPS atmospheric UV index, humidity alerts &amp; barrier shields.</p>
+                        </div>
                     </div>
-                    <h3 class="bento-title">Climate &amp; UV Shield</h3>
-                    <p class="bento-desc">Real-time localized UV radiation index, relative humidity sensing, and environmental barrier stress defenses.</p>
                     <div class="bento-action-row">
-                        <span class="bento-link">Inspect Climate →</span>
+                        <span class="bento-link">Open Module →</span>
                     </div>
                 </div>
 
-                <div class="bento-nav-card card selectable-tile" data-target="vanity">
-                    <div class="bento-card-header">
-                        <span class="bento-icon">🧴</span>
-                        <span class="bento-chip">Vanity &amp; Logs</span>
+                <div class="bento-nav-card selectable-tile" data-target="vanity">
+                    <div class="bento-card-top">
+                        <div class="bento-icon-badge tone-amber">🧴</div>
+                        <div>
+                            <h3 class="bento-title">Vanity &amp; Logs</h3>
+                            <p class="bento-desc">Monitor PAO shelf-life expiry alongside daily sleep &amp; stress triggers.</p>
+                        </div>
                     </div>
-                    <h3 class="bento-title">My Vanity &amp; Logs</h3>
-                    <p class="bento-desc">Track PAO product expiration dates, log daily flare-ups, and review 7-day sleep &amp; stress correlation insights.</p>
                     <div class="bento-action-row">
-                        <span class="bento-link">Manage Shelf →</span>
+                        <span class="bento-link">Open Module →</span>
                     </div>
                 </div>
 
-                <div class="bento-nav-card card selectable-tile" data-target="lab">
-                    <div class="bento-card-header">
-                        <span class="bento-icon">⚡</span>
-                        <span class="bento-chip">Lab Safety</span>
+                <div class="bento-nav-card selectable-tile" data-target="lab">
+                    <div class="bento-card-top">
+                        <div class="bento-icon-badge tone-violet">⚡</div>
+                        <div>
+                            <h3 class="bento-title">Ingredient Lab</h3>
+                            <p class="bento-desc">Screen active combinations for pH deactivation &amp; comedogenic risks.</p>
+                        </div>
                     </div>
-                    <h3 class="bento-title">Ingredient Lab</h3>
-                    <p class="bento-desc">Cross-check potent clinical actives for chemical conflicts, pH deactivation, and scan formulations for comedogens.</p>
                     <div class="bento-action-row">
-                        <span class="bento-link">Analyze Actives →</span>
+                        <span class="bento-link">Open Module →</span>
                     </div>
                 </div>
 
-                <div class="bento-nav-card card selectable-tile" data-target="journey">
-                    <div class="bento-card-header">
-                        <span class="bento-icon">✨</span>
-                        <span class="bento-chip">Clinical Proof</span>
+                <div class="bento-nav-card selectable-tile" data-target="journey">
+                    <div class="bento-card-top">
+                        <div class="bento-icon-badge tone-teal">✨</div>
+                        <div>
+                            <h3 class="bento-title">Skin Journey</h3>
+                            <p class="bento-desc">Track 30-day barrier recovery with an interactive before/after slider.</p>
+                        </div>
                     </div>
-                    <h3 class="bento-title">Skin Journey</h3>
-                    <p class="bento-desc">Compare baseline Day 1 facial texture against Day 30 clinical clarity using an interactive 50/50 split-drag viewer.</p>
                     <div class="bento-action-row">
-                        <span class="bento-link">View Journey →</span>
+                        <span class="bento-link">Open Module →</span>
                     </div>
                 </div>
             </div>
@@ -293,7 +350,13 @@
 
         <!-- View 2: AI Consultation -->
         <section id="view-consult" class="app-view">
-            <button type="button" class="back-overview-btn" data-target="home">← Back to Overview</button>
+            <div class="subview-topbar">
+                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <div class="subview-heading-group">
+                    <h2 class="subview-title">AI Skin Consultation</h2>
+                    <p class="subview-subtitle">Select your skin biome, primary concerns, and clinical safety filters.</p>
+                </div>
+            </div>
             <section id="advisor" class="consultation-section">
             <div class="consultation-card card">
                 <!-- 1. Sticky / Fluid Consultation Progress Tracker -->
@@ -538,7 +601,13 @@
 
         <!-- View 3: Active Regimen & Adherence Tracker -->
         <section id="view-regimen" class="app-view">
-            <button type="button" class="back-overview-btn" data-target="home">← Back to Overview</button>
+            <div class="subview-topbar">
+                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <div class="subview-heading-group">
+                    <h2 class="subview-title">Active Regimen &amp; Adherence</h2>
+                    <p class="subview-subtitle">Your clinical morning/evening routine protocol and daily streak metrics.</p>
+                </div>
+            </div>
 
             <!-- 2. Simplified Routine Results Output -->
             <section id="routineResults" class="routine-results-section">
@@ -683,7 +752,13 @@
 
         <!-- View 4: Climate & UV Environmental Shield -->
         <section id="view-climate" class="app-view">
-            <button type="button" class="back-overview-btn" data-target="home">← Back to Overview</button>
+            <div class="subview-topbar">
+                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <div class="subview-heading-group">
+                    <h2 class="subview-title">Climate &amp; UV Exposome Shield</h2>
+                    <p class="subview-subtitle">Real-time GPS UV radiation, ambient humidity telemetry, and barrier alerts.</p>
+                </div>
+            </div>
             <div class="climate-view-card card">
                 <div class="climate-view-header">
                     <span class="pill-badge">Environmental Telemetry</span>
@@ -729,7 +804,13 @@
 
         <!-- View 5: My Vanity Shelf & Lifestyle Logger -->
         <section id="view-vanity" class="app-view">
-            <button type="button" class="back-overview-btn" data-target="home">← Back to Overview</button>
+            <div class="subview-topbar">
+                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <div class="subview-heading-group">
+                    <h2 class="subview-title">My Vanity &amp; Lifestyle Logs</h2>
+                    <p class="subview-subtitle">Track Period After Opening (PAO) shelf life and correlate daily flare-up triggers.</p>
+                </div>
+            </div>
 
             <!-- Feature 4: "My Vanity" Product Expiry & PAO Tracker -->
             <section id="vanityTracker" class="vanity-section">
@@ -886,7 +967,13 @@
 
         <!-- View 6: Active Ingredient Conflict & Interaction Checker + Pore Scanner -->
         <section id="view-lab" class="app-view">
-            <button type="button" class="back-overview-btn" data-target="home">← Back to Overview</button>
+            <div class="subview-topbar">
+                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <div class="subview-heading-group">
+                    <h2 class="subview-title">Ingredient Lab &amp; Compatibility</h2>
+                    <p class="subview-subtitle">Screen active chemical interactions and audit cosmetic decks for pore-clogging comedogens.</p>
+                </div>
+            </div>
             <section id="ingredientChecker" class="checker-section">
                 <div class="checker-hub-container">
                     <!-- Clean Sub-Tabs Navigation to avoid clutter -->
@@ -1001,7 +1088,13 @@
 
         <!-- View 7: Interactive Visual Skin Journey -->
         <section id="view-journey" class="app-view">
-            <button type="button" class="back-overview-btn" data-target="home">← Back to Overview</button>
+            <div class="subview-topbar">
+                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <div class="subview-heading-group">
+                    <h2 class="subview-title">Visual Skin Journey</h2>
+                    <p class="subview-subtitle">Interactive Day 1 vs. Day 30 split comparison to measure clinical barrier improvement.</p>
+                </div>
+            </div>
             <section id="skinJourneySlider" class="journey-section">
                 <div class="journey-card card">
                     <div class="journey-header">

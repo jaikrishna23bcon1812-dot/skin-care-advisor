@@ -4842,8 +4842,8 @@ function switchAppView(viewName) {
         });
         targetSection.classList.add('active-view');
 
-        // 2. Update .active state on all navigation buttons
-        const navBtns = document.querySelectorAll('.app-view-nav [data-target]');
+        // 2. Update .active state on all navigation buttons inside #appViewNav
+        const navBtns = document.querySelectorAll('#appViewNav button[data-target], .app-view-nav [data-target]');
         navBtns.forEach(btn => {
             const btnTarget = btn.getAttribute('data-target')?.replace(/^view-/, '');
             if (btnTarget === baseName) {
