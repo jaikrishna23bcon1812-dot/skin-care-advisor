@@ -10,7 +10,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Google Identity Services -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -205,25 +205,25 @@
     <!-- Main Content Area -->
     <main class="main-container">
 
-        <!-- View 1: Executive Split Hero + Bento Grid Overview -->
+        <!-- View 1: Executive Telemetry Overview & Bento Command Center -->
         <section id="view-home" class="app-view active-view">
             <div class="hero-split-grid">
-                <!-- Left Column: Clinical Executive Hero -->
+                <!-- Left Column: Compact Executive Hero Bar -->
                 <div class="hero-left-col">
                     <div class="hero-badge-pill">
                         <span class="status-pulse-dot" aria-hidden="true"></span>
-                        <span>CLINICAL DERMATOLOGY ENGINE • V2.4</span>
+                        <span>DERMATOLOGICAL AI ENGINE • LIVE TELEMETRY</span>
                     </div>
-                    <h1 class="hero-title">Precision Skincare Engineered for Your Biology.</h1>
+                    <h1 class="hero-title">Intelligent Skin Health, Grounded in Clinical Safety.</h1>
                     <p class="hero-subtitle">
                         Dermatologist-calibrated AM/PM protocols powered by live GPS exposome telemetry, contraindication safety gates, and active conflict guardrails.
                     </p>
                     <div class="hero-actions-row">
                         <button type="button" class="hero-primary-btn" data-target="consult">
-                            Start Skin Assessment →
+                            Run Skin Diagnostic →
                         </button>
-                        <button type="button" class="hero-secondary-btn" data-target="climate">
-                            Live UV &amp; Exposome
+                        <button type="button" id="loadDemoProfileBtn" class="hero-secondary-btn demo-preset-btn" onclick="loadSampleClinicalProfile()">
+                            ✨ Load Demo Data
                         </button>
                     </div>
                 </div>
@@ -244,7 +244,7 @@
                                 <span class="pillar-name">Exposome Telemetry</span>
                                 <span id="heroExposomeMeta" class="pillar-meta">Real-Time UV &amp; Humidity Sync</span>
                             </div>
-                            <span id="heroExposomeStatus" class="pillar-status status-active">Active</span>
+                            <span id="heroExposomeStatus" class="pillar-status status-active mono-metric">Active</span>
                         </div>
                         <div class="telemetry-pillar-row" data-target="consult">
                             <div class="pillar-icon-wrap pillar-emerald" aria-hidden="true">🛡️</div>
@@ -266,92 +266,124 @@
                 </div>
             </div>
 
-            <!-- Bottom 3x2 Interactive Bento Grid -->
-            <div class="bento-nav-grid">
-                <div class="bento-nav-card selectable-tile" data-target="consult">
-                    <div class="bento-card-top">
-                        <div class="bento-icon-badge tone-navy">🔬</div>
-                        <div>
-                            <h3 class="bento-title">AI Consultation</h3>
-                            <p class="bento-desc">Calibrated AM/PM protocols with selfie biome &amp; safety gate screening.</p>
-                        </div>
-                    </div>
-                    <div class="bento-action-row">
-                        <span class="bento-link">Open Module →</span>
-                    </div>
-                </div>
-
-                <div class="bento-nav-card selectable-tile" data-target="regimen">
-                    <div class="bento-card-top">
-                        <div class="bento-icon-badge tone-emerald">☀️</div>
-                        <div>
-                            <h3 class="bento-title">Active Regimen</h3>
-                            <p class="bento-desc">Structured morning/evening routine steps, streak ring &amp; PDF export.</p>
-                        </div>
-                    </div>
-                    <div class="bento-action-row">
-                        <span class="bento-link">Open Module →</span>
-                    </div>
-                </div>
-
-                <div class="bento-nav-card selectable-tile" data-target="climate">
-                    <div class="bento-card-top">
-                        <div class="bento-icon-badge tone-sky">⛅</div>
-                        <div>
-                            <h3 class="bento-title">Climate &amp; UV</h3>
-                            <p class="bento-desc">Live GPS atmospheric UV index, humidity alerts &amp; barrier shields.</p>
-                        </div>
-                    </div>
-                    <div class="bento-action-row">
-                        <span class="bento-link">Open Module →</span>
-                    </div>
-                </div>
-
+            <!-- Live 6-Card Interactive Bento Command Center -->
+            <div class="bento-nav-grid" id="bentoCommandGrid">
+                <!-- 1. Barrier Readiness Score -->
                 <div class="bento-nav-card selectable-tile" data-target="vanity">
                     <div class="bento-card-top">
-                        <div class="bento-icon-badge tone-amber">🧴</div>
+                        <div class="bento-metric-header">
+                            <div class="bento-readiness-ring-wrap" aria-hidden="true">
+                                <svg class="bento-ring-svg" viewBox="0 0 48 48" width="48" height="48">
+                                    <circle class="bento-ring-bg" cx="24" cy="24" r="20" stroke-width="4" fill="none"></circle>
+                                    <circle class="bento-ring-fill" id="bentoReadinessRing" cx="24" cy="24" r="20" stroke-width="4" fill="none" stroke-dasharray="125.66" stroke-dashoffset="31.4" transform="rotate(-90 24 24)"></circle>
+                                </svg>
+                                <span id="bentoReadinessScore" class="bento-ring-score mono-metric">75</span>
+                            </div>
+                            <span class="bento-telemetry-tag">READINESS</span>
+                        </div>
                         <div>
-                            <h3 class="bento-title">Vanity &amp; Logs</h3>
-                            <p class="bento-desc">Monitor PAO shelf-life expiry alongside daily sleep &amp; stress triggers.</p>
+                            <h3 class="bento-title">Barrier Readiness Score</h3>
+                            <p id="bentoReadinessMeta" class="bento-desc">Live composite of sleep, stress, UV index &amp; adherence.</p>
                         </div>
                     </div>
                     <div class="bento-action-row">
-                        <span class="bento-link">Open Module →</span>
+                        <span class="bento-link">Inspect Logs &amp; Shelf →</span>
                     </div>
                 </div>
 
+                <!-- 2. Active Regimen Protocol -->
+                <div class="bento-nav-card selectable-tile" data-target="regimen">
+                    <div class="bento-card-top">
+                        <div class="bento-metric-header">
+                            <div class="bento-icon-badge tone-emerald">☀️</div>
+                            <span id="bentoRegimenSkin" class="bento-telemetry-tag">COMBINATION</span>
+                        </div>
+                        <div>
+                            <h3 class="bento-title">Active Regimen Protocol</h3>
+                            <div class="bento-live-stats-row">
+                                <span class="bento-stat-pill"><span id="bentoRegimenSteps" class="mono-metric">4 AM / 4 PM</span> Steps</span>
+                                <span class="bento-stat-pill"><span id="bentoRegimenBound" class="mono-metric">0</span> Bound</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bento-action-row">
+                        <span class="bento-link">Open Regimen →</span>
+                    </div>
+                </div>
+
+                <!-- 3. Live Exposome & UV Index -->
+                <div class="bento-nav-card selectable-tile" data-target="climate">
+                    <div class="bento-card-top">
+                        <div class="bento-metric-header">
+                            <div class="bento-icon-badge tone-sky">⛅</div>
+                            <span id="bentoClimateCity" class="bento-telemetry-tag">SYNCING</span>
+                        </div>
+                        <div>
+                            <h3 class="bento-title">Live Exposome &amp; UV</h3>
+                            <div class="bento-live-stats-row">
+                                <span class="bento-stat-pill">UV <span id="bentoClimateUV" class="mono-metric">--</span></span>
+                                <span class="bento-stat-pill"><span id="bentoClimateHumidity" class="mono-metric">--%</span> RH</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bento-action-row">
+                        <span class="bento-link">Inspect Climate →</span>
+                    </div>
+                </div>
+
+                <!-- 4. Clinical Safety Gate -->
+                <div class="bento-nav-card selectable-tile" data-target="consult">
+                    <div class="bento-card-top">
+                        <div class="bento-metric-header">
+                            <div class="bento-icon-badge tone-navy">🛡️</div>
+                            <span id="bentoSafetyStatus" class="bento-telemetry-tag">UNFILTERED</span>
+                        </div>
+                        <div>
+                            <h3 class="bento-title">Clinical Safety Gate</h3>
+                            <p id="bentoSafetyDetail" class="bento-desc">Configure pregnancy safety &amp; allergen exclusions.</p>
+                        </div>
+                    </div>
+                    <div class="bento-action-row">
+                        <span class="bento-link">Open Diagnostic →</span>
+                    </div>
+                </div>
+
+                <!-- 5. Vanity Shelf & PAO Tracker -->
+                <div class="bento-nav-card selectable-tile" data-target="vanity">
+                    <div class="bento-card-top">
+                        <div class="bento-metric-header">
+                            <div class="bento-icon-badge tone-amber">🧴</div>
+                            <span class="bento-telemetry-tag">PAO MONITOR</span>
+                        </div>
+                        <div>
+                            <h3 class="bento-title">Vanity Shelf &amp; PAO</h3>
+                            <div class="bento-live-stats-row">
+                                <span class="bento-stat-pill"><span id="bentoVanityTotal" class="mono-metric">0</span> Bottles</span>
+                                <span class="bento-stat-pill bento-alert-pill"><span id="bentoVanityAlerts" class="mono-metric">0</span> Alerts</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bento-action-row">
+                        <span class="bento-link">Manage Shelf →</span>
+                    </div>
+                </div>
+
+                <!-- 6. Ingredient Lab & Skin Journey -->
                 <div class="bento-nav-card selectable-tile" data-target="lab">
                     <div class="bento-card-top">
-                        <div class="bento-icon-badge tone-violet">⚡</div>
+                        <div class="bento-metric-header">
+                            <div class="bento-icon-badge tone-violet">⚡</div>
+                            <button type="button" class="bento-journey-pill" data-target="journey" onclick="event.stopPropagation(); switchAppView('journey');">Skin Journey ↗</button>
+                        </div>
                         <div>
-                            <h3 class="bento-title">Ingredient Lab</h3>
-                            <p class="bento-desc">Screen active combinations for pH deactivation &amp; comedogenic risks.</p>
+                            <h3 class="bento-title">Ingredient Lab &amp; Journey</h3>
+                            <p id="bentoLabStatus" class="bento-desc">Conflict matrix ready • 30-day visual slider active.</p>
                         </div>
                     </div>
                     <div class="bento-action-row">
-                        <span class="bento-link">Open Module →</span>
+                        <span class="bento-link">Launch Lab →</span>
                     </div>
                 </div>
-
-                <div class="bento-nav-card selectable-tile" data-target="journey">
-                    <div class="bento-card-top">
-                        <div class="bento-icon-badge tone-teal">✨</div>
-                        <div>
-                            <h3 class="bento-title">Skin Journey</h3>
-                            <p class="bento-desc">Track 30-day barrier recovery with an interactive before/after slider.</p>
-                        </div>
-                    </div>
-                    <div class="bento-action-row">
-                        <span class="bento-link">Open Module →</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Presentation Demo Utility Row -->
-            <div class="hero-demo-utility-row">
-                <button type="button" id="loadDemoProfileBtn" class="demo-preset-btn" onclick="loadSampleClinicalProfile()">
-                    ✨ Load Sample Clinical Profile
-                </button>
             </div>
         </section>
 

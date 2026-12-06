@@ -6181,6 +6181,334 @@ body.dark-mode .pillar-status.status-high {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* ==========================================================================
+   2026-ERA CLINICAL HEALTHTECH DESIGN SYSTEM (OURA / FUNCTION / LINEAR)
+   ========================================================================== */
+
+/* 1. Disable Dated Background WebGL Canvas */
+#organicWebglCanvas {
+    display: none !important;
+}
+
+/* 2. Modern Surface & Top-Center Ambient Glow */
+:root {
+    --bg-page: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F1F5F9;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --accent-primary: #0F4C81;
+    --accent-hover: #0A365C;
+    --accent-emerald: #059669;
+    --border-hairline: rgba(15, 23, 42, 0.08);
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -4px rgba(15, 23, 42, 0.05);
+    --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 14px 28px -6px rgba(15, 76, 129, 0.09);
+}
+
+html.dark-mode,
+body.dark-mode {
+    --bg-page: #090D16;
+    --bg-surface: #111827;
+    --bg-card: #111827;
+    --bg-subtle: #1E293B;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --accent-primary: #38BDF8;
+    --accent-hover: #7DD3FC;
+    --border-hairline: rgba(248, 250, 252, 0.08);
+    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+    --shadow-card-hover: 0 10px 32px rgba(0, 0, 0, 0.55);
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-page);
+    background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(15, 76, 129, 0.10), transparent);
+    background-attachment: fixed;
+    color: var(--text-primary);
+}
+
+html.dark-mode body,
+body.dark-mode {
+    background-color: var(--bg-page);
+    background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(56, 189, 248, 0.12), transparent);
+}
+
+/* 3. Tabular Mono Metrics */
+.mono-metric,
+#climateUVValue,
+#climateTemp,
+#climateHumidity,
+#routineAdherencePct,
+#streakCount,
+#consultationProgressPct,
+.vanity-stat-count,
+.step-num-pill,
+.vanity-pao-tag,
+.snapshot-date,
+.history-count-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 4. Standardized 16px Radius & Crisp 1px Hairline Border */
+.card,
+.bento-nav-card,
+.routine-col,
+.hero-preview-card,
+.consultation-card,
+.tracker-card,
+.vanity-card,
+.journey-card,
+.checker-card,
+.climate-view-card,
+.lifestyle-logger-card,
+#routineHistoryPanel {
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    background: var(--bg-surface);
+}
+
+/* 5. Live Bento Command Center Cards & Spotlight Border Glow */
+.bento-nav-grid {
+    position: relative;
+}
+
+.bento-nav-card {
+    position: relative;
+    overflow: hidden;
+    --mx: 50%;
+    --my: 50%;
+    --spotlight-opacity: 0;
+}
+
+.bento-nav-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(400px circle at var(--mx) var(--my), rgba(15, 76, 129, 0.08), transparent 60%);
+    opacity: var(--spotlight-opacity, 0);
+    transition: opacity 0.25s ease;
+    z-index: 0;
+}
+
+html.dark-mode .bento-nav-card::before,
+body.dark-mode .bento-nav-card::before {
+    background: radial-gradient(400px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.12), transparent 60%);
+}
+
+.bento-nav-card:hover {
+    --spotlight-opacity: 1;
+}
+
+.bento-nav-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.bento-metric-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.bento-telemetry-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+}
+
+.bento-telemetry-tag.tag-protected {
+    color: #059669;
+    background: rgba(5, 150, 105, 0.1);
+    border-color: rgba(5, 150, 105, 0.25);
+}
+
+html.dark-mode .bento-telemetry-tag.tag-protected,
+body.dark-mode .bento-telemetry-tag.tag-protected {
+    color: #6ee7b7;
+}
+
+.bento-live-stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.bento-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    padding: 0.3rem 0.7rem;
+    border-radius: 10px;
+}
+
+.bento-alert-pill.has-alerts {
+    color: #b45309;
+    background: rgba(217, 119, 6, 0.12);
+    border-color: rgba(217, 119, 6, 0.28);
+}
+
+html.dark-mode .bento-alert-pill.has-alerts,
+body.dark-mode .bento-alert-pill.has-alerts {
+    color: #fcd34d;
+}
+
+/* Barrier Readiness SVG Ring */
+.bento-readiness-ring-wrap {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bento-ring-bg {
+    stroke: var(--bg-subtle);
+}
+
+.bento-ring-fill {
+    stroke: var(--accent-emerald);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.3s ease;
+}
+
+.bento-ring-score {
+    position: absolute;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.bento-journey-pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.28rem 0.68rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-subtle));
+    border: 1px solid var(--border-hairline);
+    color: var(--accent-primary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.bento-journey-pill:hover {
+    background: var(--accent-primary);
+    color: #ffffff;
+}
+
+html.dark-mode .bento-journey-pill:hover,
+body.dark-mode .bento-journey-pill:hover {
+    color: #090D16;
+}
+
+/* 6. Clinical Rationale Audit Accordion */
+.clinical-audit-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    padding: 1rem 1.35rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-card);
+}
+
+.clinical-audit-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    user-select: none;
+}
+
+.clinical-audit-summary::-webkit-details-marker {
+    display: none;
+}
+
+.clinical-audit-caret {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    transition: transform 0.2s ease;
+}
+
+.clinical-audit-box[open] .clinical-audit-caret {
+    transform: rotate(180deg);
+}
+
+.clinical-audit-grid {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-hairline);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+}
+
+.audit-metric-item {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    padding: 0.75rem 0.9rem;
+}
+
+.audit-label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.audit-value {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+}
+
+/* 7. Staggered View Entrance Animation */
+.app-view.active-view .stagger-enter {
+    animation: viewStaggerIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes viewStaggerIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 @media (max-width: 600px) {
     .consultation-card,
     .tracker-card,
@@ -6205,6 +6533,8 @@ body.dark-mode .pillar-status.status-high {
         width: 100%;
     }
 }
+
+
 
 
 

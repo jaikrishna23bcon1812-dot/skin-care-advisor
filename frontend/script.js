@@ -997,11 +997,13 @@ function bindVanityProduct(stepKey, productId) {
             const item = items.find(i => String(i.id) === String(productId));
             if (item) {
                 badgeContainer.innerHTML = `<div class="bound-product-badge" id="bound-badge-${stepKey}">✅ Using: ${escapeHtmlSafe(formatBrandProductLabel(item.name))} • Exp: ${escapeHtmlSafe(getVanityExpiryLabel(item))}</div>`;
+                if (typeof updateOverviewTelemetry === "function") updateOverviewTelemetry();
                 showToast(`Bound "${item.name}" to step.`, "success");
                 return;
             }
         }
         badgeContainer.innerHTML = "";
+        if (typeof updateOverviewTelemetry === "function") updateOverviewTelemetry();
         showToast("Step reverted to generic active.", "info");
     }
 }
@@ -1289,6 +1291,9 @@ function renderRoutineResults(routine, safetyProfile, shouldSwitchView = true, s
         }
         
         renderSafetyBadge(safetyProfile);
+        if (typeof renderClinicalAuditAccordion === "function") {
+            renderClinicalAuditAccordion(routine, safetyProfile);
+        }
 
         if (typeof renderClimateAlerts === "function") {
             renderClimateAlerts();
@@ -1337,6 +1342,9 @@ function renderRoutineResults(routine, safetyProfile, shouldSwitchView = true, s
 
     if (typeof updateHeroTelemetryStatus === "function") {
         updateHeroTelemetryStatus();
+    }
+    if (typeof updateOverviewTelemetry === "function") {
+        updateOverviewTelemetry();
     }
 
     if (shouldSwitchView && typeof switchAppView === "function") {
@@ -1476,10 +1484,10 @@ function applyClimateUI(data) {
 
     if (uvDotEl) {
         uvDotEl.className = "uv-status-dot";
-        if (data.uv < 3) {
+        if (uv < 3) {
             uvDotEl.classList.add("dot-low");
             uvDotEl.textContent = "🟢 Low";
-        } else if (data.uv < 6) {
+        } else if (uv < 6) {
             uvDotEl.classList.add("dot-moderate");
             uvDotEl.textContent = "🟡 Moderate";
         } else {
@@ -1491,6 +1499,9 @@ function applyClimateUI(data) {
     renderClimateAlerts(data);
     if (typeof updateHeroTelemetryStatus === "function") {
         updateHeroTelemetryStatus();
+    }
+    if (typeof updateOverviewTelemetry === "function") {
+        updateOverviewTelemetry();
     }
 }
 
@@ -2299,6 +2310,7 @@ function renderVanityShelf() {
     if (lastGeneratedRoutine && document.getElementById("amStepsList")) {
         renderRoutineResults(lastGeneratedRoutine, lastGeneratedSafetyProfile, false, false);
     }
+    if (typeof updateOverviewTelemetry === "function") updateOverviewTelemetry();
 }
 
 function handleAddVanityItem(event) {
@@ -2427,6 +2439,7 @@ function autoSaveTodayLifestyle() {
         badge.textContent = "✓ Saved for Today";
     }
     updateLifestyleInsight();
+    if (typeof updateOverviewTelemetry === "function") updateOverviewTelemetry();
 }
 
 function handleLifestyleSubmit(e) {
@@ -2525,6 +2538,7 @@ window.updateLifestyleInsight = updateLifestyleInsight;
 function initLifestyleLogger() {
     loadLifestyleTodayCheckin();
     updateLifestyleInsight();
+    if (typeof updateOverviewTelemetry === "function") updateOverviewTelemetry();
 }
 
 function exportRoutinePDF() { window.print(); }
@@ -4148,6 +4162,7 @@ function handleRoutineCheck(type) {
     syncStreakToCloud(data);
     updateStreakAdherenceRing();
     if (typeof updateLifestyleInsight === "function") updateLifestyleInsight();
+    if (typeof updateOverviewTelemetry === "function") updateOverviewTelemetry();
 }
 window.handleRoutineCheck = handleRoutineCheck;
 
@@ -4493,6 +4508,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
     renderRoutineHistoryPanel();
     updateHeroTelemetryStatus();
+    updateOverviewTelemetry();
 
     // Wire Export Dermatologist Summary button
     const exportBtn = document.getElementById("exportSummaryBtn");
@@ -4526,7 +4542,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (typeof updateConsultationProgress === "function") updateConsultationProgress();
     if (typeof updateStreakAdherenceRing === "function") updateStreakAdherenceRing();
 
-    // Tactile Ripple & Active Pulse Micro-Interaction
+    // Tactile Active Pulse Micro-Interaction (liquid ripples disabled for clean clinical UX)
     document.addEventListener("click", function (e) {
         const target = e.target.closest(".selectable-tile, .tech-pill, .concern-pill, .primary-btn, .action-btn, .flip-card-toggle-btn");
         if (!target) return;
@@ -4534,20 +4550,6 @@ window.addEventListener("DOMContentLoaded", () => {
         target.classList.remove("pulse-click");
         void target.offsetWidth;
         target.classList.add("pulse-click");
-
-        const rect = target.getBoundingClientRect();
-        const ripple = document.createElement("span");
-        ripple.className = "tactile-ripple";
-        const size = Math.max(rect.width, rect.height);
-        ripple.style.width = `${size}px`;
-        ripple.style.height = `${size}px`;
-        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-
-        target.appendChild(ripple);
-        setTimeout(() => {
-            if (ripple.parentElement) ripple.remove();
-        }, 500);
     });
 
     // Initialize Motion Interactions
@@ -4555,7 +4557,7 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 // ==========================================================================
-// MOTION INTERACTIONS (Magnetic Spring, Water Ripple)
+// MOTION INTERACTIONS (Magnetic Spring, Bento Spotlight Border Glow)
 // ==========================================================================
 
 let motionInteractionsInitialized = false;
@@ -4564,9 +4566,7 @@ function initMotionInteractions() {
     if (motionInteractionsInitialized) return;
     motionInteractionsInitialized = true;
 
-    // 1. 3D tilt & glare disabled so all cards remain completely flat and level
-
-    // 2. Magnetic spring on #generateBtn, #detectClimateBtn, .adopt-regimen-btn
+    // 1. Magnetic spring on #generateBtn, #detectClimateBtn, .adopt-regimen-btn
     const magneticSelector = "#generateBtn, #detectClimateBtn, .adopt-regimen-btn";
 
     function resetMagnetic(btn) {
@@ -4624,32 +4624,19 @@ function initMotionInteractions() {
         btn.addEventListener("mouseleave", () => resetMagnetic(btn));
     });
 
-    // 3. Attach click listener to .chip-btn, .concern-chip, #detectClimateBtn creating .water-ripple element
-    document.addEventListener("click", function (e) {
-        const target = e.target && e.target.closest ? e.target.closest(".chip-btn, .concern-chip, #detectClimateBtn") : null;
-        if (!target) return;
-
-        const rect = target.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height, 40);
-
-        const clickX = (e.clientX !== undefined && e.clientX !== 0) ? (e.clientX - rect.left) : (rect.width / 2);
-        const clickY = (e.clientY !== undefined && e.clientY !== 0) ? (e.clientY - rect.top) : (rect.height / 2);
-
-        const ripple = document.createElement("span");
-        ripple.className = "water-ripple";
-        ripple.style.width = `${size}px`;
-        ripple.style.height = `${size}px`;
-        ripple.style.left = `${clickX - size / 2}px`;
-        ripple.style.top = `${clickY - size / 2}px`;
-
-        target.appendChild(ripple);
-
-        setTimeout(() => {
-            if (ripple.parentElement) {
-                ripple.remove();
-            }
-        }, 500);
-    });
+    // 2. Bento Spotlight Border Glow on .bento-nav-grid
+    const bentoGrid = document.querySelector(".bento-nav-grid");
+    if (bentoGrid) {
+        bentoGrid.addEventListener("pointermove", function (e) {
+            const card = e.target && e.target.closest ? e.target.closest(".bento-nav-card") : null;
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            const mx = `${(e.clientX - rect.left).toFixed(1)}px`;
+            const my = `${(e.clientY - rect.top).toFixed(1)}px`;
+            card.style.setProperty("--mx", mx);
+            card.style.setProperty("--my", my);
+        });
+    }
 }
 
 // Fallback initialization if script executes after DOM is already loaded
@@ -4678,6 +4665,9 @@ function initSafetyGate() {
         if (typeof updateHeroTelemetryStatus === "function") {
             updateHeroTelemetryStatus();
         }
+        if (typeof updateOverviewTelemetry === "function") {
+            updateOverviewTelemetry();
+        }
     });
 
     // Pregnancy Safe toggle active class handling
@@ -4691,336 +4681,27 @@ function initSafetyGate() {
             if (typeof updateHeroTelemetryStatus === "function") {
                 updateHeroTelemetryStatus();
             }
+            if (typeof updateOverviewTelemetry === "function") {
+                updateOverviewTelemetry();
+            }
         });
     }
 }
 
 // ==========================================================================
-// ORGANIC CELLULAR FLUID WEBGL BACKGROUND (ORGANIMO AESTHETIC)
+// ORGANIC CELLULAR FLUID WEBGL BACKGROUND (DISABLED IN 2026 CLINICAL UX)
 // ==========================================================================
 
 let organicWebGLInitialized = false;
 
 function initOrganicWebGL() {
     if (organicWebGLInitialized) return;
-    const canvas = document.getElementById("organicWebglCanvas");
-    if (!canvas) return;
-
-    // Respect reduced motion accessibility setting
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        canvas.style.display = "none";
-        return;
-    }
-
-    let gl = null;
-    try {
-        const glOptions = {
-            alpha: true,
-            antialias: false,
-            depth: false,
-            stencil: false,
-            powerPreference: "low-power"
-        };
-        gl = canvas.getContext("webgl", glOptions) || canvas.getContext("experimental-webgl", glOptions);
-    } catch (e) {
-        gl = null;
-    }
-
-    if (!gl) {
-        console.warn("WebGL not supported; organic fluid background disabled.");
-        canvas.style.display = "none";
-        return;
-    }
-
     organicWebGLInitialized = true;
-
-    // Full-screen quad vertex shader
-    const vsSource = `
-        attribute vec2 a_position;
-        void main() {
-            gl_Position = vec4(a_position, 0.0, 1.0);
-        }
-    `;
-
-    // Organimo cellular fluid metaballs fragment shader
-    const fsSource = `
-        #ifdef GL_FRAGMENT_PRECISION_HIGH
-        precision highp float;
-        #else
-        precision mediump float;
-        #endif
-
-        uniform vec2 u_resolution;
-        uniform float u_time;
-        uniform vec2 u_mouse;
-        uniform float u_scroll;
-        uniform float u_dark;
-
-        // Smooth polynomial minimum for organic cellular metaball fusion
-        float smin(float a, float b, float k) {
-            float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
-            return mix(b, a, h) - k * h * (1.0 - h);
-        }
-
-        // Pseudo noise for cellular micro-texture
-        float hash(vec2 p) {
-            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-        }
-
-        float noise(vec2 p) {
-            vec2 i = floor(p);
-            vec2 f = fract(p);
-            vec2 u = f * f * (3.0 - 2.0 * f);
-            return mix(mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-                       mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-        }
-
-        void main() {
-            vec2 aspect = vec2(u_resolution.x / min(u_resolution.x, u_resolution.y),
-                               u_resolution.y / min(u_resolution.x, u_resolution.y));
-            vec2 uv = (gl_FragCoord.xy / u_resolution.xy - 0.5) * aspect;
-            vec2 mousePos = (u_mouse - 0.5) * aspect;
-
-            float t = u_time * 0.42;
-            float scrollMorph = u_scroll * 3.14159265;
-
-            // Fluid organic warp
-            vec2 warp = vec2(
-                sin(uv.y * 2.8 + t * 0.7 + scrollMorph * 0.6),
-                cos(uv.x * 2.8 + t * 0.6 - scrollMorph * 0.6)
-            ) * (0.07 + 0.03 * sin(t * 0.3));
-
-            vec2 p = uv + warp;
-
-            // Interactive organic metaballs & cellular droplets
-            // Droplet 1: Primary central serum droplet
-            vec2 c1 = vec2(sin(t * 0.5) * 0.35, cos(t * 0.4) * 0.28 - u_scroll * 0.3) + mousePos * 0.16;
-            float r1 = 0.34 + 0.03 * sin(t * 0.9 + scrollMorph);
-            float d = length(p - c1) - r1;
-
-            // Droplet 2: Electric sky satellite
-            vec2 c2 = vec2(cos(t * 0.6 + 1.4) * 0.46, sin(t * 0.5 + 2.1) * 0.32 + u_scroll * 0.25) + mousePos * 0.22;
-            float r2 = 0.25 + 0.025 * cos(t * 1.1);
-            d = smin(d, length(p - c2) - r2, 0.28);
-
-            // Droplet 3: Wandering lipid cell
-            vec2 c3 = vec2(sin(t * 0.42 + 3.2) * 0.52, cos(t * 0.68 + 0.9) * 0.36 - u_scroll * 0.18) + mousePos * 0.12;
-            float r3 = 0.21 + 0.02 * sin(t * 1.3);
-            d = smin(d, length(p - c3) - r3, 0.26);
-
-            // Droplet 4: Mouse-attracted responsive serum droplet
-            vec2 c4 = mousePos * 0.62 + vec2(sin(t * 1.1) * 0.08, cos(t * 0.9) * 0.08);
-            float r4 = 0.17 + 0.02 * sin(t * 1.4 + scrollMorph * 2.0);
-            d = smin(d, length(p - c4) - r4, 0.22);
-
-            // Droplet 5: Upper peripheral lipid bubble
-            vec2 c5 = vec2(cos(t * 0.32 + 4.6) * 0.58, sin(t * 0.44 + 1.6) * 0.44 - u_scroll * 0.35) + mousePos * 0.14;
-            float r5 = 0.23 + 0.025 * cos(t * 0.8);
-            d = smin(d, length(p - c5) - r5, 0.25);
-
-            // Droplet 6: Lower peripheral balancing bubble
-            vec2 c6 = vec2(sin(t * 0.52 + 5.3) * 0.56, cos(t * 0.38 + 4.1) * 0.42 + u_scroll * 0.28) + mousePos * 0.1;
-            float r6 = 0.19 + 0.02 * sin(t * 1.0 + 1.2);
-            d = smin(d, length(p - c6) - r6, 0.24);
-
-            // Palette: #f4f8fc background, #003276 royal blue, #0084d6 electric sky
-            vec3 bgLight = vec3(0.957, 0.973, 0.988); // #f4f8fc
-            vec3 bgDark  = vec3(0.043, 0.067, 0.118); // #0b111e
-            vec3 bg = mix(bgLight, bgDark, u_dark);
-
-            vec3 royalBlue   = vec3(0.0, 0.196, 0.463);  // #003276
-            vec3 electricSky = vec3(0.0, 0.518, 0.839);  // #0084d6
-            vec3 cyanSheen   = vec3(0.42, 0.86, 0.98);   // Translucent sheen
-
-            // Cellular interior & lipid membrane
-            float depth = clamp(-d * 3.2, 0.0, 1.0);
-            float membrane = 1.0 - smoothstep(0.0, 0.045, abs(d));
-            float microNoise = noise(p * 6.0 + t * 0.25) * 0.12;
-
-            // Fluid color gradient within serum droplets
-            vec3 fluidColor = mix(electricSky, royalBlue, depth + microNoise);
-            float fresnel = pow(clamp(1.0 - abs(d) * 2.5, 0.0, 1.0), 3.0);
-            fluidColor = mix(fluidColor, cyanSheen, fresnel * 0.45);
-
-            // Modulate luminosity with scroll ratio
-            float scrollLuma = 0.92 + 0.16 * sin(u_scroll * 3.14159);
-            fluidColor *= scrollLuma;
-
-            // Translucent fluid blend with background
-            float alpha = smoothstep(0.18, -0.06, d) * (mix(0.24, 0.42, depth) + fresnel * 0.22);
-            alpha = mix(alpha, alpha * 1.4 + fresnel * 0.32, u_dark);
-
-            vec3 color = mix(bg, fluidColor, clamp(alpha, 0.0, 0.88));
-
-            // Cellular membrane luminescence
-            color += electricSky * membrane * mix(0.14, 0.32, u_dark);
-
-            gl_FragColor = vec4(color, 1.0);
-        }
-    `;
-
-    function createShader(glCtx, type, source) {
-        const shader = glCtx.createShader(type);
-        glCtx.shaderSource(shader, source);
-        glCtx.compileShader(shader);
-        if (!glCtx.getShaderParameter(shader, glCtx.COMPILE_STATUS)) {
-            console.warn("WebGL shader compile error:", glCtx.getShaderInfoLog(shader));
-            glCtx.deleteShader(shader);
-            return null;
-        }
-        return shader;
-    }
-
-    const vs = createShader(gl, gl.VERTEX_SHADER, vsSource);
-    const fs = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
-    if (!vs || !fs) {
+    const canvas = document.getElementById("organicWebglCanvas");
+    if (canvas) {
         canvas.style.display = "none";
-        return;
     }
-
-    const program = gl.createProgram();
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        console.warn("WebGL program link error:", gl.getProgramInfoLog(program));
-        canvas.style.display = "none";
-        return;
-    }
-
-    gl.useProgram(program);
-
-    // Fullscreen quad buffer
-    const positionBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-    const positions = new Float32Array([
-        -1, -1,
-         1, -1,
-        -1,  1,
-        -1,  1,
-         1, -1,
-         1,  1
-    ]);
-    gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
-
-    const posLoc = gl.getAttribLocation(program, "a_position");
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-    // Uniform locations
-    const locResolution = gl.getUniformLocation(program, "u_resolution");
-    const locTime = gl.getUniformLocation(program, "u_time");
-    const locMouse = gl.getUniformLocation(program, "u_mouse");
-    const locScroll = gl.getUniformLocation(program, "u_scroll");
-    const locDark = gl.getUniformLocation(program, "u_dark");
-
-    // Pointer coordinates with smooth lerp damping
-    let targetMouseX = 0.5;
-    let targetMouseY = 0.5;
-    let currentMouseX = 0.5;
-    let currentMouseY = 0.5;
-
-    function handlePointer(e) {
-        if (!e) return;
-        const clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : window.innerWidth / 2);
-        const clientY = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : window.innerHeight / 2);
-        targetMouseX = Math.max(0, Math.min(1, clientX / window.innerWidth));
-        targetMouseY = Math.max(0, Math.min(1, 1.0 - (clientY / window.innerHeight)));
-    }
-
-    window.addEventListener("pointermove", handlePointer, { passive: true });
-    window.addEventListener("touchmove", handlePointer, { passive: true });
-
-    // Scroll ratio with smooth lerp damping
-    let targetScroll = 0;
-    let currentScroll = 0;
-
-    function handleScroll() {
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        targetScroll = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-    }
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-
-    // Dark mode state lerping
-    let currentDark = (document.body.classList.contains("dark-mode") || document.documentElement.classList.contains("dark-mode")) ? 1.0 : 0.0;
-
-    // Viewport resizing
-    function resize() {
-        if (!canvas || !gl) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        const width = Math.floor(window.innerWidth * dpr);
-        const height = Math.floor(window.innerHeight * dpr);
-        if (canvas.width !== width || canvas.height !== height) {
-            canvas.width = width;
-            canvas.height = height;
-            gl.viewport(0, 0, width, height);
-        }
-    }
-
-    window.addEventListener("resize", resize, { passive: true });
-    resize();
-
-    // Animation loop with pause on document.hidden to save battery
-    let animId = null;
-    let isLoopRunning = false;
-    let startTime = performance.now();
-    let pausedTime = 0;
-    let lastActiveTime = performance.now();
-
-    function render(now) {
-        if (!isLoopRunning) return;
-
-        // Smooth damping
-        currentMouseX += (targetMouseX - currentMouseX) * 0.05;
-        currentMouseY += (targetMouseY - currentMouseY) * 0.05;
-        currentScroll += (targetScroll - currentScroll) * 0.08;
-
-        const isDark = (document.body.classList.contains("dark-mode") || document.documentElement.classList.contains("dark-mode")) ? 1.0 : 0.0;
-        currentDark += (isDark - currentDark) * 0.08;
-
-        const elapsedSeconds = (now - startTime - pausedTime) * 0.001;
-
-        gl.uniform2f(locResolution, canvas.width, canvas.height);
-        gl.uniform1f(locTime, elapsedSeconds);
-        gl.uniform2f(locMouse, currentMouseX, currentMouseY);
-        gl.uniform1f(locScroll, currentScroll);
-        gl.uniform1f(locDark, currentDark);
-
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-        lastActiveTime = now;
-        animId = requestAnimationFrame(render);
-    }
-
-    function startLoop() {
-        if (isLoopRunning) return;
-        isLoopRunning = true;
-        lastActiveTime = performance.now();
-        animId = requestAnimationFrame(render);
-    }
-
-    function stopLoop() {
-        isLoopRunning = false;
-        if (animId) {
-            cancelAnimationFrame(animId);
-            animId = null;
-        }
-    }
-
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-            stopLoop();
-        } else {
-            const now = performance.now();
-            pausedTime += (now - lastActiveTime);
-            startLoop();
-        }
-    });
-
-    startLoop();
+    return;
 }
 
 window.initOrganicWebGL = initOrganicWebGL;
@@ -5047,6 +4728,15 @@ function switchAppView(viewName) {
             view.classList.remove('active-view');
         });
         targetSection.classList.add('active-view');
+
+        // Staggered Entrance Choreography (40ms increments on direct child cards/blocks)
+        const staggerTargets = targetSection.querySelectorAll(':scope > *, :scope > .bento-nav-grid > .bento-nav-card');
+        staggerTargets.forEach((child, idx) => {
+            child.classList.remove('stagger-enter');
+            void child.offsetWidth;
+            child.style.animationDelay = `${idx * 40}ms`;
+            child.classList.add('stagger-enter');
+        });
 
         // 2. Update .active state on all navigation buttons inside #appViewNav
         const navBtns = document.querySelectorAll('#appViewNav button[data-target], .app-view-nav [data-target]');
@@ -5259,7 +4949,206 @@ function loadSampleClinicalProfile() {
     renderRoutineResults(sampleRoutine, { pregnancySafe: false, allergies: ["fragrance"] }, false, false);
     if (typeof triggerCloudSync === "function") triggerCloudSync();
     updateHeroTelemetryStatus();
+    updateOverviewTelemetry();
     showToast("Sample clinical profile loaded across Vanity, Logs, Lab & Regimen!", "success");
 }
 window.loadSampleClinicalProfile = loadSampleClinicalProfile;
+
+// ==========================================================================
+// 2026 OVERVIEW BENTO TELEMETRY & CLINICAL RATIONALE ACCORDION
+// ==========================================================================
+
+function updateOverviewTelemetry() {
+    // 1. Compute Barrier Readiness Score (0-100) from lifestyle sleep/stress, UV risk, and adherence
+    let readiness = 76;
+    try {
+        const logs = (typeof getLifestyleLogs === "function") ? getLifestyleLogs() : {};
+        const logKeys = Object.keys(logs).sort();
+        const latestLog = logKeys.length > 0 ? logs[logKeys[logKeys.length - 1]] : null;
+        if (latestLog) {
+            if (latestLog.sleep === "8+ hrs") readiness += 8;
+            else if (latestLog.sleep === "< 6 hrs") readiness -= 12;
+
+            if (latestLog.stress === "Low") readiness += 6;
+            else if (latestLog.stress === "High") readiness -= 10;
+
+            if (latestLog.skinFeel === "Calm") readiness += 6;
+            else if (latestLog.skinFeel === "Active Breakout" || latestLog.skinFeel === "Dry / Flaky") readiness -= 6;
+        }
+    } catch (e) {}
+
+    if (currentClimateData && currentClimateData.uv !== undefined) {
+        const uv = Number(currentClimateData.uv);
+        if (uv >= 8) readiness -= 10;
+        else if (uv >= 6) readiness -= 5;
+        else if (uv < 3) readiness += 4;
+    }
+
+    try {
+        const trackerData = JSON.parse(localStorage.getItem(TRACKER_STORAGE_KEY) || "{}");
+        if (trackerData.am) readiness += 4;
+        if (trackerData.pm) readiness += 4;
+        if (trackerData.streak >= 3) readiness += 4;
+    } catch (e) {}
+
+    readiness = Math.max(15, Math.min(99, Math.round(readiness)));
+
+    const scoreEl = document.getElementById("bentoReadinessScore");
+    const ringEl = document.getElementById("bentoReadinessRing");
+    const readinessMeta = document.getElementById("bentoReadinessMeta");
+    if (scoreEl) scoreEl.textContent = String(readiness);
+    if (ringEl) {
+        const circumference = 125.66;
+        const offset = circumference * (1 - readiness / 100);
+        ringEl.style.strokeDasharray = `${circumference}`;
+        ringEl.style.strokeDashoffset = `${offset.toFixed(2)}`;
+        ringEl.style.stroke = readiness >= 75 ? "#059669" : (readiness >= 55 ? "#d97706" : "#e11d48");
+    }
+    if (readinessMeta) {
+        readinessMeta.textContent = readiness >= 80
+            ? "Optimal barrier resilience • Maintain actives"
+            : (readiness >= 60 ? "Moderate strain • Prioritize ceramides & SPF" : "Barrier sensitized • Simplify to soothing care");
+    }
+
+    // 2. Active Regimen Protocol Card
+    const skinEl = document.getElementById("bentoRegimenSkin");
+    const stepsEl = document.getElementById("bentoRegimenSteps");
+    const boundEl = document.getElementById("bentoRegimenBound");
+    const skinTypeVal = (document.getElementById("skinType")?.value || "combination").toUpperCase();
+    if (skinEl) skinEl.textContent = skinTypeVal;
+    if (stepsEl) {
+        const amLen = lastGeneratedRoutine?.am?.length ?? 4;
+        const pmLen = lastGeneratedRoutine?.pm?.length ?? 4;
+        stepsEl.textContent = `${amLen} AM / ${pmLen} PM`;
+    }
+    if (boundEl) {
+        const boundCount = Object.keys(getBoundProducts()).length;
+        boundEl.textContent = String(boundCount);
+    }
+
+    // 3. Live Exposome & UV Index Card
+    const cityEl = document.getElementById("bentoClimateCity");
+    const uvEl = document.getElementById("bentoClimateUV");
+    const humEl = document.getElementById("bentoClimateHumidity");
+    if (currentClimateData) {
+        if (cityEl) cityEl.textContent = String(currentClimateData.label || "LOCAL").toUpperCase();
+        if (uvEl) uvEl.textContent = String(currentClimateData.uv ?? "--");
+        if (humEl) humEl.textContent = `${currentClimateData.humidity ?? "--"}%`;
+    }
+
+    // 4. Clinical Safety Gate Card
+    const safetyTagEl = document.getElementById("bentoSafetyStatus");
+    const safetyDetailEl = document.getElementById("bentoSafetyDetail");
+    const isPregSafe = !!document.getElementById("pregnancySafeToggle")?.checked;
+    const allergies = Array.from(document.querySelectorAll(".allergy-chip.active")).map(el => el.dataset.allergy).filter(Boolean);
+    const isProtected = isPregSafe || allergies.length > 0;
+    if (safetyTagEl) {
+        safetyTagEl.textContent = isProtected ? "PROTECTED" : "UNFILTERED";
+        safetyTagEl.classList.toggle("tag-protected", isProtected);
+    }
+    if (safetyDetailEl) {
+        if (isPregSafe && allergies.length > 0) {
+            safetyDetailEl.textContent = `Pregnancy Safe + ${allergies.length} allergen shield(s) active.`;
+        } else if (isPregSafe) {
+            safetyDetailEl.textContent = "Pregnancy Safe active: retinoids & BHA >2% blocked.";
+        } else if (allergies.length > 0) {
+            safetyDetailEl.textContent = `Active exclusions: ${allergies.join(", ")}.`;
+        } else {
+            safetyDetailEl.textContent = "Configure pregnancy safety & allergen exclusions.";
+        }
+    }
+
+    // 5. Vanity Shelf & PAO Tracker Card
+    const vanityTotalEl = document.getElementById("bentoVanityTotal");
+    const vanityAlertsEl = document.getElementById("bentoVanityAlerts");
+    const vanityItems = (typeof getVanityItems === "function") ? getVanityItems() : [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let alertCount = 0;
+    vanityItems.forEach(item => {
+        const opened = new Date(item.dateOpened);
+        if (!isNaN(opened.getTime())) {
+            const exp = new Date(opened);
+            exp.setMonth(exp.getMonth() + parseInt(item.paoMonths || item.pao || 6, 10));
+            const daysLeft = Math.ceil((exp - today) / 86400000);
+            if (daysLeft <= 14) alertCount++;
+        }
+    });
+    if (vanityTotalEl) vanityTotalEl.textContent = String(vanityItems.length);
+    if (vanityAlertsEl) {
+        vanityAlertsEl.textContent = String(alertCount);
+        const pillWrap = vanityAlertsEl.closest(".bento-alert-pill");
+        if (pillWrap) pillWrap.classList.toggle("has-alerts", alertCount > 0);
+    }
+
+    // 6. Ingredient Lab & Skin Journey Card
+    const labStatusEl = document.getElementById("bentoLabStatus");
+    if (labStatusEl) {
+        const activeA = document.getElementById("activeA")?.value || "retinol";
+        const activeB = document.getElementById("activeB")?.value || "aha_bha";
+        labStatusEl.textContent = `Active matrix (${activeA.replace(/_/g, " ")} + ${activeB.replace(/_/g, " ")}) • 30-day viewer ready.`;
+    }
+}
+window.updateOverviewTelemetry = updateOverviewTelemetry;
+
+function renderClinicalAuditAccordion(routine, safetyProfile) {
+    const routineOutput = document.getElementById("routineOutput");
+    if (!routineOutput) return;
+
+    const skinType = (document.getElementById("skinType")?.value || "combination").replace(/\b\w/g, c => c.toUpperCase());
+    const concern = (document.getElementById("primaryConcern")?.value || "barrier repair").replace(/\b\w/g, c => c.toUpperCase());
+
+    const isPregSafe = Boolean(safetyProfile?.pregnancySafe ?? document.getElementById("pregnancySafeToggle")?.checked);
+    const allergies = Array.isArray(safetyProfile?.allergies)
+        ? safetyProfile.allergies
+        : Array.from(document.querySelectorAll(".allergy-chip.active")).map(el => el.dataset.allergy).filter(Boolean);
+
+    let safetySummary = "Standard active tolerance (no contraindication exclusions applied).";
+    if (isPregSafe && allergies.length > 0) {
+        safetySummary = `Retinoids & Hydroquinone programmatically blocked via Pregnancy Safety Gate; excluded ${allergies.join(", ")}.`;
+    } else if (isPregSafe) {
+        safetySummary = "Retinoids & Hydroquinone programmatically blocked via Pregnancy Safety Gate.";
+    } else if (allergies.length > 0) {
+        safetySummary = `Allergen filter active: strictly excluding ${allergies.join(", ")}.`;
+    }
+
+    let envSummary = "Baseline indoor formulation balance (sync GPS climate for live UV/humidity adaptation).";
+    if (currentClimateData && currentClimateData.uv !== undefined) {
+        const uv = Number(currentClimateData.uv);
+        const hum = Number(currentClimateData.humidity ?? 45);
+        const uvNote = uv >= 6 ? `High UV (${uv}) mandates mineral/hybrid SPF 50+ defense` : `Moderate/Low UV (${uv}) protection`;
+        const humNote = hum < 40 ? `Low humidity (${hum}%) boosted with occlusive ceramides/squalane` : `Ambient humidity (${hum}%)`;
+        envSummary = `${uvNote} • ${humNote}.`;
+    }
+
+    let auditEl = document.getElementById("clinicalAuditBox");
+    if (!auditEl) {
+        auditEl = document.createElement("details");
+        auditEl.id = "clinicalAuditBox";
+        auditEl.className = "clinical-audit-box";
+        routineOutput.prepend(auditEl);
+    }
+
+    auditEl.innerHTML = `
+        <summary class="clinical-audit-summary">
+            <span>🧬 Clinical Formulation Rationale &amp; Safety Audit</span>
+            <span class="clinical-audit-caret" aria-hidden="true">▼</span>
+        </summary>
+        <div class="clinical-audit-grid">
+            <div class="audit-metric-item">
+                <span class="audit-label">Target Skin Biome &amp; Focus</span>
+                <span class="audit-value">${escapeHtmlSafe(skinType)} Skin • ${escapeHtmlSafe(concern)}</span>
+            </div>
+            <div class="audit-metric-item">
+                <span class="audit-label">Safety Filters Enforced</span>
+                <span class="audit-value">${escapeHtmlSafe(safetySummary)}</span>
+            </div>
+            <div class="audit-metric-item">
+                <span class="audit-label">Environmental Adjustment</span>
+                <span class="audit-value">${escapeHtmlSafe(envSummary)}</span>
+            </div>
+        </div>
+    `;
+}
+window.renderClinicalAuditAccordion = renderClinicalAuditAccordion;
 
