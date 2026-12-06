@@ -4555,7 +4555,7 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 // ==========================================================================
-// MOTION INTERACTIONS (3D Tilt & Glare, Magnetic Spring, Water Ripple)
+// MOTION INTERACTIONS (Magnetic Spring, Water Ripple)
 // ==========================================================================
 
 let motionInteractionsInitialized = false;
@@ -4564,70 +4564,7 @@ function initMotionInteractions() {
     if (motionInteractionsInitialized) return;
     motionInteractionsInitialized = true;
 
-    // 1. Delegate pointermove and pointerleave on .selectable-tile, .flip-card-front, .card
-    let activeTiltTarget = null;
-
-    function resetTilt(el) {
-        if (!el) return;
-        el.style.setProperty("--rx", "0");
-        el.style.setProperty("--ry", "0");
-        el.style.setProperty("--gx", "50%");
-        el.style.setProperty("--gy", "50%");
-        el.style.setProperty("--glare", "0");
-    }
-
-    document.addEventListener("pointermove", function (e) {
-        const target = e.target && e.target.closest ? e.target.closest(".selectable-tile, .flip-card-front, .card") : null;
-
-        if (activeTiltTarget && activeTiltTarget !== target) {
-            resetTilt(activeTiltTarget);
-            activeTiltTarget = null;
-        }
-
-        if (!target) return;
-        activeTiltTarget = target;
-
-        const rect = target.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        // Normalized offsets from center (-1 to 1)
-        const normX = (x - rect.width / 2) / (rect.width / 2);
-        const normY = (y - rect.height / 2) / (rect.height / 2);
-
-        // Standard 3D card tilt: vertical movement tilts on X-axis, horizontal on Y-axis
-        const rx = -normY;
-        const ry = normX;
-
-        // Radial glare coordinates as percentages
-        const gx = (x / rect.width) * 100;
-        const gy = (y / rect.height) * 100;
-
-        target.style.setProperty("--rx", rx.toFixed(4));
-        target.style.setProperty("--ry", ry.toFixed(4));
-        target.style.setProperty("--gx", `${gx.toFixed(2)}%`);
-        target.style.setProperty("--gy", `${gy.toFixed(2)}%`);
-        target.style.setProperty("--glare", "1");
-    });
-
-    // Capture phase pointerleave listener to handle non-bubbling pointerleave on any matching element
-    document.addEventListener("pointerleave", function (e) {
-        const target = e.target && e.target.closest ? e.target.closest(".selectable-tile, .flip-card-front, .card") : null;
-        if (target) {
-            resetTilt(target);
-            if (activeTiltTarget === target) activeTiltTarget = null;
-        }
-    }, true);
-
-    document.addEventListener("pointerout", function (e) {
-        const target = e.target && e.target.closest ? e.target.closest(".selectable-tile, .flip-card-front, .card") : null;
-        if (target && (!e.relatedTarget || !target.contains(e.relatedTarget))) {
-            resetTilt(target);
-            if (activeTiltTarget === target) activeTiltTarget = null;
-        }
-    });
+    // 1. 3D tilt & glare disabled so all cards remain completely flat and level
 
     // 2. Magnetic spring on #generateBtn, #detectClimateBtn, .adopt-regimen-btn
     const magneticSelector = "#generateBtn, #detectClimateBtn, .adopt-regimen-btn";

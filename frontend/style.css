@@ -4524,27 +4524,14 @@ body.dark-mode .nav-icon-btn:hover {
    Motion Interactions (3D Tilt & Glare, Scroll-Driven Animations, Water Ripple)
    ========================================================================== */
 
-/* 1. 3D Tilt & Glare */
+/* 1. Flat Level Cards (3D Tilt & Glare Removed) */
 .selectable-tile,
 .flip-card-front,
-.card {
-    transform: perspective(1000px) rotateX(calc(var(--rx, 0) * 10deg)) rotateY(calc(var(--ry, 0) * -10deg));
-    transition: transform 0.12s ease;
+.card,
+.routine-col,
+.hero-preview-card {
+    transform: none;
     position: relative;
-    overflow: hidden;
-}
-
-.selectable-tile::after,
-.flip-card-front::after,
-.card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.25), transparent 60%);
-    opacity: var(--glare, 0);
-    transition: opacity 0.15s ease;
-    z-index: 10;
 }
 
 /* Magnetic Spring Interactive Elements */
@@ -5764,7 +5751,7 @@ body.dark-mode .status-ready {
 }
 
 .bento-nav-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: var(--accent-primary);
     box-shadow: var(--shadow-card-hover);
 }
