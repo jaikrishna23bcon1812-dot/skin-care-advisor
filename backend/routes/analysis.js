@@ -60,7 +60,8 @@ function sanitizeAIResponse(text) {
 function enforceSafetySanitizer(routineObj, safetyProfile) {
     if (!routineObj || !routineObj.routine) return routineObj;
     const isPregSafe = !!safetyProfile?.pregnancySafe;
-    const allergies = Array.isArray(safetyProfile?.allergies) ? safetyProfile.allergies : [];
+    const rawAllergies = Array.isArray(safetyProfile?.allergies) ? safetyProfile.allergies : [];
+    const allergies = rawAllergies.map((a) => String(a).toLowerCase());
 
     const sanitizeStep = (step) => {
         if (typeof step !== "string") return step;
@@ -98,6 +99,7 @@ function enforceSafetySanitizer(routineObj, safetyProfile) {
     if (Array.isArray(routineObj.routine.pm)) {
         routineObj.routine.pm = routineObj.routine.pm.map(sanitizeStep);
     }
+    routineObj.safetyFiltered = isPregSafe || allergies.length > 0;
     return routineObj;
 }
 
@@ -355,4 +357,5 @@ Return strictly a valid JSON object without commentary or markdown code blocks:
     }
 });
 
+router.enforceSafetySanitizer = enforceSafetySanitizer;
 module.exports = router;

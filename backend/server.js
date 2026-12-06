@@ -50,7 +50,7 @@ app.use("/api/auth", require("./routes/auth"));
 app.use(express.static(path.join(__dirname, "../frontend")));
 
 // Health check endpoint for Render cold starts
-app.get("/health", (req, res) => {
+app.get(["/health", "/api/health"], (req, res) => {
     res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
 });
 

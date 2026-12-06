@@ -4,7 +4,7 @@
 //             Bypass cache completely for /api/ and /health endpoints.
 // ============================================================
 
-const CACHE_NAME = "skincare-ai-clinical-v3";
+const CACHE_NAME = "skincare-ai-clinical-v4";
 
 // Core static assets to pre-cache on install
 const PRECACHE_ASSETS = [

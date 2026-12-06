@@ -4379,6 +4379,23 @@ window.addEventListener("DOMContentLoaded", () => {
     updateAuthUI();
     setupNotificationUI();
 
+    // Silent backend wake-up ping (Render cold start mitigation)
+    if (typeof API_BASE_URL === "string" && API_BASE_URL) {
+        fetch(`${API_BASE_URL}/api/health`)
+            .then((res) => {
+                if (res.ok) {
+                    const greetingEl = document.getElementById("topbarUserGreeting");
+                    if (greetingEl) greetingEl.dataset.backendAwake = "true";
+                }
+            })
+            .catch(() => {});
+    }
+
+    const scanInciBtn = document.getElementById("scanInciBtn");
+    if (scanInciBtn && typeof analyzeInciLabel === "function") {
+        scanInciBtn.addEventListener("click", analyzeInciLabel);
+    }
+
     const skinForm = document.getElementById("skinForm");
     if (skinForm) {
         skinForm.addEventListener("submit", handleAnalyze);
@@ -4988,6 +5005,219 @@ function loadSampleClinicalProfile() {
     showToast("Sample clinical profile loaded across Vanity, Logs, Lab & Regimen!", "success");
 }
 window.loadSampleClinicalProfile = loadSampleClinicalProfile;
+
+/**
+ * Clears local demo/sample clinical records and refreshes dashboard telemetry.
+ */
+function resetDemoProfile() {
+    const demoKeys = [
+        "skincare_vanity_items",
+        "skincare_lifestyle_logs",
+        "skincare_daily_logs",
+        "skincare_bound_products",
+        "skincare_routine_history"
+    ];
+    demoKeys.forEach((key) => localStorage.removeItem(key));
+
+    if (typeof renderVanityShelf === "function") {
+        renderVanityShelf();
+    }
+    if (typeof renderLifestyleHistory === "function") {
+        renderLifestyleHistory();
+    }
+    if (typeof renderRoutineHistory === "function") {
+        renderRoutineHistory();
+    }
+    const resultsContainer = document.getElementById("resultsContent");
+    if (resultsContainer) {
+        resultsContainer.innerHTML = "";
+    }
+    const resultsSection = document.getElementById("resultsSection");
+    if (resultsSection) {
+        resultsSection.classList.add("hidden");
+    }
+    if (typeof updateHeroTelemetryStatus === "function") {
+        updateHeroTelemetryStatus();
+    }
+    if (typeof updateOverviewTelemetry === "function") {
+        updateOverviewTelemetry();
+    }
+    if (typeof showToast === "function") {
+        showToast("Demo records cleared. Workspace reset to baseline.", "info");
+    }
+}
+window.resetDemoProfile = resetDemoProfile;
+
+const INCI_CLINICAL_RULES = [
+    {
+        id: "pregnancy",
+        title: "Pregnancy / Nursing Contraindications",
+        badgeLabel: "Pregnancy Risk",
+        severityClass: "inci-badge-danger",
+        triggers: [
+            { pattern: /\bretinol\b/i, label: "Retinol", reason: "Vitamin A derivative; avoid during pregnancy/nursing." },
+            { pattern: /\bretinal\b/i, label: "Retinal", reason: "Retinoid aldehyde; contraindicated in pregnancy." },
+            { pattern: /\btretinoin\b/i, label: "Tretinoin", reason: "Prescription retinoid; avoid during pregnancy/nursing." },
+            { pattern: /\badapalene\b/i, label: "Adapalene", reason: "Synthetic retinoid; avoid during pregnancy/nursing." },
+            { pattern: /\btazarotene\b/i, label: "Tazarotene", reason: "Teratogenic retinoid; strictly avoid in pregnancy." },
+            { pattern: /\bhydroquinone\b/i, label: "Hydroquinone", reason: "High systemic absorption depigmenting agent; avoid in pregnancy." },
+            { pattern: /\bsalicylic\s*acid\b/i, label: "Salicylic Acid", reason: "BHA >2% leave-on/peels contraindicated in pregnancy; verify percentage." },
+            { pattern: /\barbutin\b/i, label: "Arbutin", reason: "Hydroquinone glycoside precursor; caution advised during pregnancy." }
+        ]
+    },
+    {
+        id: "comedogenic",
+        title: "High-Comedogenic / Pore-Clogging Triggers",
+        badgeLabel: "Comedogenic",
+        severityClass: "inci-badge-warning",
+        triggers: [
+            { pattern: /\bisopropyl\s*myristate\b/i, label: "Isopropyl Myristate", reason: "High comedogenicity (5/5); frequent congested-pore trigger." },
+            { pattern: /\bcoconut\s*oil\b/i, label: "Coconut Oil", reason: "Strongly comedogenic lipid (4/5) for acne-prone facial skin." },
+            { pattern: /\bcocos\s*nucifera\b/i, label: "Cocos Nucifera", reason: "INCI name for Coconut Oil; may occlude acne-prone follicles." },
+            { pattern: /\bcocoa\s*butter\b/i, label: "Cocoa Butter", reason: "Heavy occlusive butter (4/5) linked to closed comedones." },
+            { pattern: /\blanolin\b/i, label: "Lanolin", reason: "Waxy emollient that can trigger breakouts or wool-alcohol sensitivity." },
+            { pattern: /\balgae\s*extract\b/i, label: "Algae Extract", reason: "Can score high on comedogenic irritation scales in reactive skin." },
+            { pattern: /\bethylhexyl\s*palmitate\b/i, label: "Ethylhexyl Palmitate", reason: "Fatty ester (4/5 comedogenicity) that can congest pores." }
+        ]
+    },
+    {
+        id: "malassezia",
+        title: "Fungal-Acne (Malassezia) Triggers",
+        badgeLabel: "Malassezia Trigger",
+        severityClass: "inci-badge-amber",
+        triggers: [
+            { pattern: /\bpolysorbate\s*20\b/i, label: "Polysorbate 20", reason: "Lauric acid ester surfactant capable of feeding Malassezia yeast." },
+            { pattern: /\bpolysorbate\s*60\b/i, label: "Polysorbate 60", reason: "Stearate ester emulsifier implicated in fungal folliculitis flares." },
+            { pattern: /\bpolysorbate\s*80\b/i, label: "Polysorbate 80", reason: "Oleate ester emulsifier that metabolizes into Malassezia fuel." },
+            { pattern: /\blauric\s*acid\b/i, label: "Lauric Acid", reason: "C12 fatty acid chain (C11–C24 range) utilized by Malassezia." },
+            { pattern: /\bmyristic\s*acid\b/i, label: "Myristic Acid", reason: "C14 fatty acid trigger for fungal-acne prone barriers." },
+            { pattern: /\bstearic\s*acid\b/i, label: "Stearic Acid", reason: "C18 fatty acid implicated in Malassezia proliferation." },
+            { pattern: /\bgalactomyces\b/i, label: "Galactomyces", reason: "Ferment filtrate commonly triggering Malassezia folliculitis." }
+        ]
+    },
+    {
+        id: "irritants",
+        title: "Common Irritants & Allergens",
+        badgeLabel: "Irritant / Allergen",
+        severityClass: "inci-badge-indigo",
+        triggers: [
+            { pattern: /\bfragrance\b/i, label: "Fragrance", reason: "Sensitizing scent mix linked to contact dermatitis." },
+            { pattern: /\bparfum\b/i, label: "Parfum", reason: "Unlisted fragrance allergens; risk for sensitive/eczema skin." },
+            { pattern: /\bdenatured\s*alcohol\b/i, label: "Denatured Alcohol", reason: "Volatile solvent that accelerates barrier lipid dehydration." },
+            { pattern: /\balcohol\s*denat\.?\b/i, label: "Alcohol Denat", reason: "Drying volatile alcohol that weakens compromised barriers." },
+            { pattern: /\bessential\s*oils?\b/i, label: "Essential Oil", reason: "Concentrated botanical aromatics with high contact-allergy risk." },
+            { pattern: /\blinalool\b/i, label: "Linalool", reason: "Oxidizable fragrance terpene allergen regulated in cosmetics." },
+            { pattern: /\blimonene\b/i, label: "Limonene", reason: "Citrus terpene allergen capable of stinging sensitized skin." }
+        ]
+    }
+];
+
+function pasteSampleInciLabel() {
+    const inputEl = document.getElementById("inciInputArea");
+    if (!inputEl) return;
+    inputEl.value = "Aqua, Glycerin, Niacinamide, Butylene Glycol, Isopropyl Myristate, Polysorbate 20, Retinol, Salicylic Acid, Galactomyces Ferment Filtrate, Alcohol Denat, Parfum, Linalool, Limonene";
+    analyzeInciLabel();
+}
+window.pasteSampleInciLabel = pasteSampleInciLabel;
+
+function escapeInciHtml(str) {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function analyzeInciLabel() {
+    const inputEl = document.getElementById("inciInputArea");
+    const resultsEl = document.getElementById("inciScanResults");
+    if (!inputEl || !resultsEl) return;
+
+    const rawText = inputEl.value.trim();
+    if (!rawText) {
+        resultsEl.classList.remove("hidden");
+        resultsEl.innerHTML = `<div class="inci-empty-notice">Please paste a comma- or semicolon-separated INCI ingredient list to scan.</div>`;
+        return;
+    }
+
+    const tokens = rawText
+        .split(/[,;\n]+/)
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+    const categoryReports = INCI_CLINICAL_RULES.map((category) => {
+        const hits = [];
+        tokens.forEach((token) => {
+            category.triggers.forEach((trigger) => {
+                if (trigger.pattern.test(token) && !hits.some((h) => h.label === trigger.label && h.token.toLowerCase() === token.toLowerCase())) {
+                    hits.push({
+                        token,
+                        label: trigger.label,
+                        reason: trigger.reason
+                    });
+                }
+            });
+        });
+        return { ...category, hits };
+    });
+
+    const totalFlags = categoryReports.reduce((sum, cat) => sum + cat.hits.length, 0);
+
+    const summaryHtml = totalFlags === 0
+        ? `<div class="inci-summary-banner inci-summary-safe">
+                <span class="inci-badge inci-badge-safe">Safe / Clear</span>
+                <div>
+                    <strong>No High-Risk Clinical Triggers Flagged</strong>
+                    <p>Scanned <span class="mono-metric">${tokens.length}</span> ingredients across all 4 dermatological safety categories.</p>
+                </div>
+           </div>`
+        : `<div class="inci-summary-banner inci-summary-flagged">
+                <span class="inci-badge inci-badge-danger">${totalFlags} Trigger${totalFlags === 1 ? "" : "s"} Flagged</span>
+                <div>
+                    <strong>Clinical Formulation Caution</strong>
+                    <p>Scanned <span class="mono-metric">${tokens.length}</span> ingredients and detected flagged actives or sensitizers below.</p>
+                </div>
+           </div>`;
+
+    const categoriesHtml = categoryReports.map((cat) => {
+        if (cat.hits.length === 0) {
+            return `
+                <div class="inci-category-card inci-cat-clear">
+                    <div class="inci-category-head">
+                        <h4>${escapeInciHtml(cat.title)}</h4>
+                        <span class="inci-badge inci-badge-safe">Safe / Clear</span>
+                    </div>
+                    <p class="inci-clear-note">0 flagged ingredients detected in this category.</p>
+                </div>
+            `;
+        }
+
+        const hitsHtml = cat.hits.map((hit) => `
+            <div class="inci-hit-item">
+                <div class="inci-hit-top">
+                    <span class="inci-badge ${cat.severityClass}">${escapeInciHtml(cat.badgeLabel)}</span>
+                    <strong>${escapeInciHtml(hit.label)}</strong>
+                    <span class="inci-matched-token mono-metric">(${escapeInciHtml(hit.token)})</span>
+                </div>
+                <p class="inci-hit-reason">${escapeInciHtml(hit.reason)}</p>
+            </div>
+        `).join("");
+
+        return `
+            <div class="inci-category-card inci-cat-alert">
+                <div class="inci-category-head">
+                    <h4>${escapeInciHtml(cat.title)}</h4>
+                    <span class="inci-badge ${cat.severityClass}">${cat.hits.length} Flagged</span>
+                </div>
+                <div class="inci-hits-list">${hitsHtml}</div>
+            </div>
+        `;
+    }).join("");
+
+    resultsEl.innerHTML = `${summaryHtml}<div class="inci-categories-grid">${categoriesHtml}</div>`;
+    resultsEl.classList.remove("hidden");
+}
+window.analyzeInciLabel = analyzeInciLabel;
 
 // ==========================================================================
 // 2026 CLINICAL DASHBOARD DIAGNOSTICS, FACIAL HEATMAP & TELEMETRY

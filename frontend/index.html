@@ -16,7 +16,7 @@
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="style.css?v=clinical3">
+    <link rel="stylesheet" href="style.css?v=clinical4">
 </head>
 
 <body class="light-mode">
@@ -243,6 +243,7 @@
 
             <div class="rail-footer">
                 <button type="button" id="loadDemoProfileBtn" class="rail-util-btn" onclick="loadSampleClinicalProfile()" title="Load Sample Clinical Profile" aria-label="Load Sample Clinical Profile">✨</button>
+                <button type="button" id="resetDemoProfileBtn" class="rail-util-btn" onclick="resetDemoProfile()" title="Reset Demo Data" aria-label="Reset Demo Data">🔄</button>
                 <button type="button" id="themeToggle" class="theme-btn rail-util-btn" onclick="toggleDarkMode()" title="Toggle light or dark theme" aria-label="Toggle light or dark theme">
                     <span id="themeIcon">🌙</span>
                 </button>
@@ -1270,6 +1271,31 @@
                     </div>
                 </div>
             </section>
+
+            <!-- Raw INCI Label Paste Analyzer -->
+            <div id="inciScannerCard" class="checker-card card inci-scanner-card">
+                <div class="inci-scanner-header">
+                    <div>
+                        <span class="pill-badge">Clinical Label Audit</span>
+                        <h3>Paste Full Product Ingredient List (INCI)</h3>
+                        <p class="section-desc">Paste any comma- or semicolon-separated product INCI deck to screen for pregnancy contraindications, high-comedogenic triggers, Malassezia triggers, and common irritants.</p>
+                    </div>
+                    <button type="button" class="secondary-ghost-btn inci-sample-btn" onclick="pasteSampleInciLabel()">
+                        Paste Sample Label
+                    </button>
+                </div>
+
+                <div class="inci-input-wrap">
+                    <textarea id="inciInputArea" rows="4" placeholder="Paste comma-separated ingredients from any product label (e.g., Aqua, Niacinamide, Retinol, Fragrance, Isopropyl Myristate)..."></textarea>
+                    <div class="inci-actions-row">
+                        <button type="button" id="scanInciBtn" class="primary-btn" onclick="analyzeInciLabel()">
+                            Analyze Full Label
+                        </button>
+                    </div>
+                </div>
+
+                <div id="inciScanResults" class="inci-scan-results hidden" role="region" aria-live="polite"></div>
+            </div>
         </section> <!-- End #view-lab -->
 
         <!-- View 7: Interactive Visual Skin Journey -->
@@ -1365,7 +1391,7 @@
     </div> <!-- End .clinical-shell -->
 
     <!-- Scripts -->
-    <script src="script.js?v=clinical3"></script>
+    <script src="script.js?v=clinical4"></script>
 </body>
 
 </html>
