@@ -75,6 +75,10 @@ const userSchema = new mongoose.Schema({
         baseline: { type: String, default: "" },
         current: { type: String, default: "" },
     },
+    routineHistory: {
+        type: Array,
+        default: [],
+    },
 });
 
 module.exports = mongoose.models.User || mongoose.model("User", userSchema);

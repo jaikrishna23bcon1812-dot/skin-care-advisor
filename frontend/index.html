@@ -242,25 +242,25 @@
                             <div class="pillar-icon-wrap pillar-sky" aria-hidden="true">☀️</div>
                             <div class="pillar-info">
                                 <span class="pillar-name">Exposome Telemetry</span>
-                                <span class="pillar-meta">Real-Time UV &amp; Humidity Sync</span>
+                                <span id="heroExposomeMeta" class="pillar-meta">Real-Time UV &amp; Humidity Sync</span>
                             </div>
-                            <span class="pillar-status status-active">Active</span>
+                            <span id="heroExposomeStatus" class="pillar-status status-active">Active</span>
                         </div>
                         <div class="telemetry-pillar-row" data-target="consult">
                             <div class="pillar-icon-wrap pillar-emerald" aria-hidden="true">🛡️</div>
                             <div class="pillar-info">
                                 <span class="pillar-name">Contraindication Gate</span>
-                                <span class="pillar-meta">Pregnancy &amp; Allergen Filtering</span>
+                                <span id="heroSafetyMeta" class="pillar-meta">Pregnancy &amp; Allergen Filtering</span>
                             </div>
-                            <span class="pillar-status status-protected">Protected</span>
+                            <span id="heroSafetyStatus" class="pillar-status status-protected">Protected</span>
                         </div>
                         <div class="telemetry-pillar-row" data-target="lab">
                             <div class="pillar-icon-wrap pillar-indigo" aria-hidden="true">⚡</div>
                             <div class="pillar-info">
                                 <span class="pillar-name">Regimen Protocol</span>
-                                <span class="pillar-meta">AM/PM Active Conflict Guard</span>
+                                <span id="heroRegimenMeta" class="pillar-meta">AM/PM Active Conflict Guard</span>
                             </div>
-                            <span class="pillar-status status-ready">Ready</span>
+                            <span id="heroRegimenStatus" class="pillar-status status-ready">Ready</span>
                         </div>
                     </div>
                 </div>
@@ -345,6 +345,13 @@
                         <span class="bento-link">Open Module →</span>
                     </div>
                 </div>
+            </div>
+
+            <!-- Presentation Demo Utility Row -->
+            <div class="hero-demo-utility-row">
+                <button type="button" id="loadDemoProfileBtn" class="demo-preset-btn" onclick="loadSampleClinicalProfile()">
+                    ✨ Load Sample Clinical Profile
+                </button>
             </div>
         </section>
 
@@ -670,6 +677,21 @@
                             <button type="button" class="primary-btn adopt-banner-btn" onclick="adoptCurrentRegimen()">
                                 ✨ Adopt This Routine to Daily Tracker
                             </button>
+                        </div>
+
+                        <!-- Saved Routine Snapshots History Panel -->
+                        <div id="routineHistoryPanel" class="routine-history-panel card">
+                            <div class="routine-history-header">
+                                <div>
+                                    <span class="pill-badge">Seasonal Archive</span>
+                                    <h3>📅 Saved Routine Snapshots</h3>
+                                    <p class="section-desc">Restore previously generated protocols and safety-filtered regimens.</p>
+                                </div>
+                                <span id="routineHistoryCount" class="history-count-pill">0 Saved</span>
+                            </div>
+                            <div id="routineHistoryList" class="routine-history-list">
+                                <!-- Populated dynamically via script.js -->
+                            </div>
                         </div>
                     </div>
                 </div>

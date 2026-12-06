@@ -5935,4 +5935,289 @@ body.dark-mode .bento-nav-card:hover {
     }
 }
 
+/* ==========================================================================
+   FINAL MAJOR FEATURES: VANITY BINDING, ROUTINE SNAPSHOTS & DEMO PRESET
+   ========================================================================== */
+
+/* 1. Vanity Shelf <-> Active Routine Step Binding */
+.vanity-bind-wrap {
+    margin-top: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.vanity-bind-select {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+}
+
+.vanity-bind-select:hover,
+.vanity-bind-select:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 15%, transparent);
+}
+
+.bound-product-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #047857;
+    background: rgba(5, 150, 105, 0.1);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+html.dark-mode .bound-product-badge,
+body.dark-mode .bound-product-badge {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.35);
+}
+
+/* 2. Saved Routine Snapshots Panel */
+.routine-history-panel {
+    margin-top: 1.75rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 18px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow-card);
+}
+
+.routine-history-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.routine-history-header h3 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 0.15rem 0 0.25rem 0;
+    color: var(--text-primary);
+}
+
+.history-count-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+}
+
+.routine-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.snapshot-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+    flex-wrap: wrap;
+}
+
+.snapshot-card:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-1px);
+}
+
+.snapshot-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.snapshot-top-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.snapshot-date {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.snapshot-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+}
+
+.snapshot-skin-badge {
+    background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+    color: var(--accent-primary);
+}
+
+.snapshot-safety-badge {
+    background: rgba(5, 150, 105, 0.12);
+    color: #059669;
+}
+
+html.dark-mode .snapshot-safety-badge,
+body.dark-mode .snapshot-safety-badge {
+    color: #6ee7b7;
+}
+
+.snapshot-concern {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+.restore-snapshot-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    color: var(--accent-primary);
+    white-space: nowrap;
+}
+
+.restore-snapshot-btn:hover {
+    background: var(--accent-primary);
+    color: #ffffff;
+    border-color: var(--accent-primary);
+}
+
+html.dark-mode .restore-snapshot-btn:hover,
+body.dark-mode .restore-snapshot-btn:hover {
+    color: #090D16;
+}
+
+.snapshot-empty-state {
+    padding: 1.15rem;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-hairline);
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+/* 3. Presentation Demo Utility Link & Dynamic Hero Telemetry Colors */
+.hero-demo-utility-row {
+    margin-top: 1.75rem;
+    display: flex;
+    justify-content: center;
+}
+
+.demo-preset-btn {
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-hairline);
+    padding: 0.55rem 1.2rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+    transition: all 0.2s ease;
+}
+
+.demo-preset-btn:hover {
+    color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    transform: translateY(-1px);
+}
+
+.pillar-status.status-warning {
+    background: rgba(217, 119, 6, 0.14);
+    color: #b45309;
+}
+
+html.dark-mode .pillar-status.status-warning,
+body.dark-mode .pillar-status.status-warning {
+    color: #fcd34d;
+}
+
+.pillar-status.status-high {
+    background: rgba(225, 29, 72, 0.14);
+    color: #be123c;
+}
+
+html.dark-mode .pillar-status.status-high,
+body.dark-mode .pillar-status.status-high {
+    color: #fda4af;
+}
+
+/* 4. Audit & Unify Card Radius, Padding, Surface Contrast Across All Views */
+.consultation-card,
+.tracker-card,
+.vanity-card,
+.journey-card,
+.checker-card,
+.climate-view-card,
+.lifestyle-logger-card,
+.hero-preview-card,
+.routine-col,
+.bento-nav-card,
+#routineHistoryPanel {
+    border-radius: 18px;
+    padding: 1.75rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@media (max-width: 600px) {
+    .consultation-card,
+    .tracker-card,
+    .vanity-card,
+    .journey-card,
+    .checker-card,
+    .climate-view-card,
+    .lifestyle-logger-card,
+    .hero-preview-card,
+    .routine-col,
+    .bento-nav-card,
+    #routineHistoryPanel {
+        padding: 1.25rem;
+    }
+
+    .snapshot-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .restore-snapshot-btn {
+        width: 100%;
+    }
+}
+
+
 

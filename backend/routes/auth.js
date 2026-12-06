@@ -47,6 +47,7 @@ async function createUser(userData) {
         vanity: userData.vanity || [],
         lifestyleLogs: userData.lifestyleLogs || [],
         progressPhotos: userData.progressPhotos || { baseline: "", current: "" },
+        routineHistory: userData.routineHistory || [],
         async save() {
             inMemoryUsers.set(this.email, this);
             return this;
@@ -418,6 +419,7 @@ router.get("/profile", authenticateToken, async (req, res) => {
             vanity: user.vanity || [],
             lifestyleLogs: user.lifestyleLogs || [],
             progressPhotos: user.progressPhotos || { baseline: "", current: "" },
+            routineHistory: user.routineHistory || [],
             user: cleanUser,
         });
     } catch (error) {
@@ -448,6 +450,7 @@ router.get("/me", authenticateToken, async (req, res) => {
             vanity: user.vanity || [],
             lifestyleLogs: user.lifestyleLogs || [],
             progressPhotos: user.progressPhotos || { baseline: "", current: "" },
+            routineHistory: user.routineHistory || [],
             user: cleanUser,
         });
     } catch (error) {
@@ -455,10 +458,10 @@ router.get("/me", authenticateToken, async (req, res) => {
     }
 });
 
-// PUT /api/auth/sync (Accepts { vanity, lifestyleLogs, progressPhotos } and merges/updates MongoDB)
+// PUT /api/auth/sync (Accepts { vanity, lifestyleLogs, progressPhotos, routineHistory } and merges/updates MongoDB)
 router.put("/sync", authenticateToken, async (req, res) => {
     try {
-        const { vanity, lifestyleLogs, progressPhotos, streak, lastStreakDate, amCompleted, pmCompleted } = req.body;
+        const { vanity, lifestyleLogs, progressPhotos, routineHistory, streak, lastStreakDate, amCompleted, pmCompleted } = req.body;
         const updateFields = {};
 
         if (Array.isArray(vanity)) {
@@ -487,6 +490,20 @@ router.put("/sync", authenticateToken, async (req, res) => {
             updateFields.progressPhotos = currentPhotos;
         }
 
+        if (Array.isArray(routineHistory)) {
+            updateFields.routineHistory = routineHistory.slice(0, 8).map(snap => ({
+                id: snap.id || Date.now(),
+                date: String(snap.date || ""),
+                skinType: String(snap.skinType || "combination"),
+                concerns: String(snap.concerns || "barrier repair"),
+                safetyFiltered: Boolean(snap.safetyFiltered),
+                routine: {
+                    am: Array.isArray(snap.routine?.am) ? snap.routine.am.map(String) : [],
+                    pm: Array.isArray(snap.routine?.pm) ? snap.routine.pm.map(String) : []
+                }
+            }));
+        }
+
         if (typeof streak === "number") updateFields.streak = streak;
         if (lastStreakDate !== undefined) updateFields.lastStreakDate = lastStreakDate;
         if (typeof amCompleted === "boolean") updateFields.amCompleted = amCompleted;
@@ -503,6 +520,7 @@ router.put("/sync", authenticateToken, async (req, res) => {
             vanity: updatedUser.vanity || [],
             lifestyleLogs: updatedUser.lifestyleLogs || [],
             progressPhotos: updatedUser.progressPhotos || { baseline: "", current: "" },
+            routineHistory: updatedUser.routineHistory || [],
             streak: updatedUser.streak,
             lastStreakDate: updatedUser.lastStreakDate,
             amCompleted: updatedUser.amCompleted,

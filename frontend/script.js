@@ -921,6 +921,92 @@ function toggleStepCardFlip(cardId, event) {
 }
 window.toggleStepCardFlip = toggleStepCardFlip;
 
+const BOUND_PRODUCTS_KEY = "skincare_bound_products";
+const ROUTINE_HISTORY_KEY = "skincare_routine_history";
+let lastGeneratedSafetyProfile = null;
+
+function escapeHtmlSafe(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function getBoundProducts() {
+    try {
+        return JSON.parse(localStorage.getItem(BOUND_PRODUCTS_KEY) || "{}");
+    } catch (e) {
+        return {};
+    }
+}
+
+function saveBoundProducts(map) {
+    localStorage.setItem(BOUND_PRODUCTS_KEY, JSON.stringify(map || {}));
+}
+
+function getVanityExpiryLabel(item) {
+    if (!item || !item.dateOpened) return "Unknown";
+    const openedDate = new Date(item.dateOpened);
+    if (isNaN(openedDate.getTime())) return "Unknown";
+    const expiryDate = new Date(openedDate);
+    expiryDate.setMonth(expiryDate.getMonth() + parseInt(item.paoMonths || item.pao || 6, 10));
+    return expiryDate.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+function formatBrandProductLabel(name) {
+    const clean = String(name || "").trim();
+    if (!clean) return "Saved Product";
+    if (clean.includes(" - ")) return clean;
+    const knownBrands = [
+        "La Roche-Posay",
+        "The Ordinary",
+        "SkinCeuticals",
+        "Paula's Choice",
+        "CeraVe",
+        "EltaMD",
+        "Neutrogena",
+        "Cetaphil",
+        "Vanicream",
+        "Bioderma",
+        "Avene"
+    ];
+    for (const brand of knownBrands) {
+        if (clean.toLowerCase().startsWith(brand.toLowerCase() + " ")) {
+            const productPart = clean.slice(brand.length).trim();
+            return `${brand} - ${productPart}`;
+        }
+    }
+    return clean;
+}
+
+function bindVanityProduct(stepKey, productId) {
+    const bound = getBoundProducts();
+    if (productId) {
+        bound[stepKey] = productId;
+    } else {
+        delete bound[stepKey];
+    }
+    saveBoundProducts(bound);
+
+    const badgeContainer = document.getElementById(`bound-badge-container-${stepKey}`);
+    if (badgeContainer) {
+        if (productId) {
+            const items = (typeof getVanityItems === "function") ? getVanityItems() : [];
+            const item = items.find(i => String(i.id) === String(productId));
+            if (item) {
+                badgeContainer.innerHTML = `<div class="bound-product-badge" id="bound-badge-${stepKey}">✅ Using: ${escapeHtmlSafe(formatBrandProductLabel(item.name))} • Exp: ${escapeHtmlSafe(getVanityExpiryLabel(item))}</div>`;
+                showToast(`Bound "${item.name}" to step.`, "success");
+                return;
+            }
+        }
+        badgeContainer.innerHTML = "";
+        showToast("Step reverted to generic active.", "info");
+    }
+}
+window.bindVanityProduct = bindVanityProduct;
+
 // Build interactive 3D Flip Action Card with plain English product name, key ingredient badge, tip, and pharmacology back face
 function createClinicalStepCard(stepText, index, timeOfDay) {
     const stepNumber = index + 1;
@@ -970,6 +1056,34 @@ function createClinicalStepCard(stepText, index, timeOfDay) {
     }
 
     const science = getClinicalScienceData(stepText, timeOfDay);
+    const vanityItems = (typeof getVanityItems === "function") ? getVanityItems() : [];
+    const boundProducts = getBoundProducts();
+    const boundId = boundProducts[cardId] || "";
+    const boundItem = boundId ? vanityItems.find(v => String(v.id) === String(boundId)) : null;
+
+    // Prioritize matching category items in dropdown
+    const inferStepCategory = () => {
+        if (lower.includes("cleanse") || lower.includes("wash") || lower.includes("pre-cleanse")) return "Cleanser";
+        if (lower.includes("spf") || lower.includes("sunscreen") || lower.includes("shield")) return "SPF";
+        if (lower.includes("serum") || lower.includes("niacinamide") || lower.includes("azelaic") || lower.includes("vitamin c")) return "Serum";
+        if (lower.includes("moistur") || lower.includes("cream") || lower.includes("lotion") || lower.includes("emulsion") || lower.includes("complex")) return "Moisturizer";
+        return "";
+    };
+    const inferredCat = inferStepCategory();
+    const sortedVanity = [...vanityItems].sort((a, b) => {
+        const aMatch = inferredCat && a.category === inferredCat ? 0 : 1;
+        const bMatch = inferredCat && b.category === inferredCat ? 0 : 1;
+        return aMatch - bMatch;
+    });
+
+    const vanityOptionsHtml = sortedVanity.map(item => {
+        const isSelected = String(item.id) === String(boundId) ? "selected" : "";
+        return `<option value="${escapeHtmlSafe(item.id)}" ${isSelected}>${escapeHtmlSafe(item.category)}: ${escapeHtmlSafe(item.name)}</option>`;
+    }).join("");
+
+    const boundBadgeHtml = boundItem
+        ? `<div class="bound-product-badge" id="bound-badge-${cardId}">✅ Using: ${escapeHtmlSafe(formatBrandProductLabel(boundItem.name))} • Exp: ${escapeHtmlSafe(getVanityExpiryLabel(boundItem))}</div>`
+        : "";
 
     return `
         <li class="routine-step-item tactile-flip-card" id="card-${cardId}">
@@ -984,6 +1098,13 @@ function createClinicalStepCard(stepText, index, timeOfDay) {
                         <div class="step-info">
                             <h4 class="step-product-title">${cleanTitle}</h4>
                             <p class="step-usage-tip">${tip}</p>
+                            <div class="vanity-bind-wrap" onclick="event.stopPropagation()">
+                                <select class="vanity-bind-select" data-step-key="${cardId}" aria-label="Bind owned vanity product for step ${stepNumber}" onchange="bindVanityProduct('${cardId}', this.value)">
+                                    <option value="">🔗 Bind Owned Product — None (Use Generic Active)</option>
+                                    ${vanityOptionsHtml}
+                                </select>
+                                <div id="bound-badge-container-${cardId}">${boundBadgeHtml}</div>
+                            </div>
                         </div>
                     </div>
                     <div class="step-action-bar">
@@ -1061,8 +1182,100 @@ function renderSafetyBadge(safetyProfile) {
     }
 }
 
-function renderRoutineResults(routine, safetyProfile, shouldSwitchView = true) {
+function getRoutineHistory() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(ROUTINE_HISTORY_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveRoutineHistory(history) {
+    const capped = Array.isArray(history) ? history.slice(0, 8) : [];
+    localStorage.setItem(ROUTINE_HISTORY_KEY, JSON.stringify(capped));
+    return capped;
+}
+
+function renderRoutineHistoryPanel() {
+    const listEl = document.getElementById("routineHistoryList");
+    const countEl = document.getElementById("routineHistoryCount");
+    if (!listEl) return;
+
+    const history = getRoutineHistory();
+    if (countEl) {
+        countEl.textContent = `${history.length} Saved`;
+    }
+
+    if (history.length === 0) {
+        listEl.innerHTML = `
+            <div class="snapshot-empty-state">
+                <span>📅 No saved routine snapshots yet. Complete a consultation to archive your protocol.</span>
+            </div>
+        `;
+        return;
+    }
+
+    listEl.innerHTML = history.map((snap) => {
+        const skinLabel = String(snap.skinType || "combination").replace(/\b\w/g, c => c.toUpperCase());
+        const concernLabel = String(snap.concerns || "barrier repair").replace(/\b\w/g, c => c.toUpperCase());
+        const safetyBadge = snap.safetyFiltered
+            ? `<span class="snapshot-badge snapshot-safety-badge">🛡️ Safety-Filtered</span>`
+            : "";
+
+        return `
+            <div class="snapshot-card" data-snapshot-id="${escapeHtmlSafe(snap.id)}">
+                <div class="snapshot-meta">
+                    <div class="snapshot-top-row">
+                        <span class="snapshot-date">📅 ${escapeHtmlSafe(snap.date)}</span>
+                        <span class="snapshot-badge snapshot-skin-badge">${escapeHtmlSafe(skinLabel)}</span>
+                        ${safetyBadge}
+                    </div>
+                    <span class="snapshot-concern">Focus: ${escapeHtmlSafe(concernLabel)} • ${(snap.routine?.am || []).length} AM / ${(snap.routine?.pm || []).length} PM Steps</span>
+                </div>
+                <button type="button" class="action-btn restore-snapshot-btn" onclick="restoreRoutineSnapshot('${escapeHtmlSafe(snap.id)}')">
+                    Restore Snapshot
+                </button>
+            </div>
+        `;
+    }).join("");
+}
+window.renderRoutineHistoryPanel = renderRoutineHistoryPanel;
+
+function restoreRoutineSnapshot(snapshotId) {
+    const history = getRoutineHistory();
+    const snap = history.find(item => String(item.id) === String(snapshotId));
+    if (!snap || !snap.routine) {
+        showToast("Snapshot could not be found.", "error");
+        return;
+    }
+
+    const safetyObj = snap.safetyFiltered ? { pregnancySafe: true, allergies: [] } : { pregnancySafe: false, allergies: [] };
+    renderRoutineResults(snap.routine, safetyObj, false, false);
+
+    // Sync directly into #routineTracker
+    const regimenData = {
+        am: snap.routine.am || [],
+        pm: snap.routine.pm || [],
+        title: `Restored Snapshot (${snap.date})`,
+        adoptedAt: new Date().toISOString()
+    };
+    localStorage.setItem(ADOPTED_REGIMEN_KEY, JSON.stringify(regimenData));
+    if (typeof renderAdoptedTrackerUI === "function") {
+        renderAdoptedTrackerUI();
+    }
+    if (typeof updateHeroTelemetryStatus === "function") {
+        updateHeroTelemetryStatus();
+    }
+    showToast(`Restored routine snapshot from ${snap.date} to active regimen & daily tracker!`, "success");
+}
+window.restoreRoutineSnapshot = restoreRoutineSnapshot;
+
+function renderRoutineResults(routine, safetyProfile, shouldSwitchView = true, saveSnapshot = true) {
     lastGeneratedRoutine = routine;
+    if (safetyProfile !== undefined) {
+        lastGeneratedSafetyProfile = safetyProfile;
+    }
 
     const amList = document.getElementById("amStepsList");
     const pmList = document.getElementById("pmStepsList");
@@ -1091,6 +1304,39 @@ function renderRoutineResults(routine, safetyProfile, shouldSwitchView = true) {
         });
     } else {
         updateRoutineDOM();
+    }
+
+    if (saveSnapshot && routine && (Array.isArray(routine.am) || Array.isArray(routine.pm))) {
+        const skinType = document.getElementById("skinType")?.value || "combination";
+        const concerns = document.getElementById("primaryConcern")?.value || "barrier repair";
+        const resolvedSafety = safetyProfile || {
+            pregnancySafe: !!document.getElementById("pregnancySafeToggle")?.checked,
+            allergies: Array.from(document.querySelectorAll(".allergy-chip.active")).map(el => el.dataset.allergy).filter(Boolean)
+        };
+        const safetyFiltered = Boolean(resolvedSafety?.pregnancySafe || (resolvedSafety?.allergies && resolvedSafety.allergies.length > 0));
+
+        const snapshot = {
+            id: Date.now(),
+            date: new Date().toLocaleDateString(),
+            skinType,
+            concerns,
+            safetyFiltered,
+            routine: {
+                am: [...(routine.am || [])],
+                pm: [...(routine.pm || [])]
+            }
+        };
+        const existing = getRoutineHistory();
+        existing.unshift(snapshot);
+        saveRoutineHistory(existing);
+        renderRoutineHistoryPanel();
+        if (typeof triggerCloudSync === "function") triggerCloudSync();
+    } else {
+        renderRoutineHistoryPanel();
+    }
+
+    if (typeof updateHeroTelemetryStatus === "function") {
+        updateHeroTelemetryStatus();
     }
 
     if (shouldSwitchView && typeof switchAppView === "function") {
@@ -1132,6 +1378,7 @@ function adoptCurrentRegimen() {
 
     localStorage.setItem(ADOPTED_REGIMEN_KEY, JSON.stringify(regimenData));
     renderAdoptedTrackerUI();
+    if (typeof updateHeroTelemetryStatus === "function") updateHeroTelemetryStatus();
     showToast("Clinical regimen adopted! Your daily checklist has been updated.", "success");
 
     const tracker = document.getElementById("routineTracker");
@@ -1242,6 +1489,9 @@ function applyClimateUI(data) {
     }
 
     renderClimateAlerts(data);
+    if (typeof updateHeroTelemetryStatus === "function") {
+        updateHeroTelemetryStatus();
+    }
 }
 
 function renderClimateAlerts(climate = currentClimateData) {
@@ -2045,6 +2295,10 @@ function renderVanityShelf() {
     if (countTotal) countTotal.textContent = items.length;
     if (countWarning) countWarning.textContent = warningCount;
     if (countExpired) countExpired.textContent = expiredCount;
+
+    if (lastGeneratedRoutine && document.getElementById("amStepsList")) {
+        renderRoutineResults(lastGeneratedRoutine, lastGeneratedSafetyProfile, false, false);
+    }
 }
 
 function handleAddVanityItem(event) {
@@ -3330,13 +3584,16 @@ function triggerCloudSync() {
                 };
             } catch (e) {}
 
+            // 4. Routine history snapshots from localStorage
+            const routineHistory = (typeof getRoutineHistory === "function") ? getRoutineHistory() : [];
+
             await fetch(`${API_BASE_URL}/api/auth/sync`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": `Bearer ${tokenNow}`
                 },
-                body: JSON.stringify({ vanity, lifestyleLogs, progressPhotos })
+                body: JSON.stringify({ vanity, lifestyleLogs, progressPhotos, routineHistory })
             });
         } catch (err) {
             console.warn("MongoDB cloud sync error:", err.message);
@@ -3418,6 +3675,18 @@ async function hydrateUserDataFromCloud(cachedData = null) {
             localStorage.setItem(JOURNEY_PHOTOS_KEY, JSON.stringify(photoData));
             if (typeof loadJourneyPhotos === "function") loadJourneyPhotos();
             if (typeof setJourneySliderPosition === "function") setJourneySliderPosition(50);
+        }
+
+        // 5. Routine History Snapshots Hydration
+        if (Array.isArray(profile.routineHistory) && profile.routineHistory.length > 0) {
+            if (typeof saveRoutineHistory === "function") {
+                saveRoutineHistory(profile.routineHistory);
+            } else {
+                localStorage.setItem(ROUTINE_HISTORY_KEY, JSON.stringify(profile.routineHistory.slice(0, 8)));
+            }
+            if (typeof renderRoutineHistoryPanel === "function") {
+                renderRoutineHistoryPanel();
+            }
         }
     } catch (err) {
         console.warn("Hydrate user data error:", err.message);
@@ -4220,8 +4489,10 @@ window.addEventListener("DOMContentLoaded", () => {
                 "Restorative Ceramide Night Cream",
                 "Overnight Calming Treatment"
             ]
-        }, null, false);
+        }, null, false, false);
     }
+    renderRoutineHistoryPanel();
+    updateHeroTelemetryStatus();
 
     // Wire Export Dermatologist Summary button
     const exportBtn = document.getElementById("exportSummaryBtn");
@@ -4467,14 +4738,9 @@ function initSafetyGate() {
         if (!chip) return;
         e.preventDefault();
         chip.classList.toggle("active");
-    });
-
-    // Direct click listeners for existing allergy chips
-    document.querySelectorAll(".allergy-chip").forEach((chip) => {
-        chip.addEventListener("click", function (e) {
-            e.preventDefault();
-            chip.classList.toggle("active");
-        });
+        if (typeof updateHeroTelemetryStatus === "function") {
+            updateHeroTelemetryStatus();
+        }
     });
 
     // Pregnancy Safe toggle active class handling
@@ -4484,6 +4750,9 @@ function initSafetyGate() {
             const pill = pregToggle.closest(".safety-toggle-pill");
             if (pill) {
                 pill.classList.toggle("active", pregToggle.checked);
+            }
+            if (typeof updateHeroTelemetryStatus === "function") {
+                updateHeroTelemetryStatus();
             }
         });
     }
@@ -4881,4 +5150,179 @@ document.addEventListener('click', function(e) {
         switchAppView(target);
     }
 });
+
+// ==========================================================================
+// LIVE HERO TELEMETRY SYNC & 1-CLICK PRESENTATION DEMO PROFILE
+// ==========================================================================
+
+function updateHeroTelemetryStatus() {
+    const exposomeStatus = document.getElementById("heroExposomeStatus");
+    const exposomeMeta = document.getElementById("heroExposomeMeta");
+    const safetyStatus = document.getElementById("heroSafetyStatus");
+    const safetyMeta = document.getElementById("heroSafetyMeta");
+    const regimenStatus = document.getElementById("heroRegimenStatus");
+    const regimenMeta = document.getElementById("heroRegimenMeta");
+
+    // 1. Exposome Telemetry
+    if (exposomeStatus) {
+        if (currentClimateData && currentClimateData.uv !== undefined) {
+            const uv = Number(currentClimateData.uv);
+            const uvLevel = uv < 3 ? "Low" : (uv < 6 ? "Moderate" : "High");
+            exposomeStatus.textContent = `UV Index: ${uv} (${uvLevel})`;
+            exposomeStatus.className = `pillar-status ${uv >= 6 ? "status-high" : (uv >= 3 ? "status-warning" : "status-active")}`;
+            if (exposomeMeta) {
+                exposomeMeta.textContent = `${currentClimateData.temp}°C • ${currentClimateData.humidity}% Humidity`;
+            }
+        } else {
+            exposomeStatus.textContent = "Active";
+            exposomeStatus.className = "pillar-status status-active";
+            if (exposomeMeta) exposomeMeta.textContent = "Real-Time UV & Humidity Sync";
+        }
+    }
+
+    // 2. Contraindication Safety Gate
+    const isPregSafe = !!document.getElementById("pregnancySafeToggle")?.checked;
+    const activeAllergies = Array.from(document.querySelectorAll(".allergy-chip.active")).map(el => el.dataset.allergy).filter(Boolean);
+    if (safetyStatus) {
+        if (isPregSafe) {
+            safetyStatus.textContent = "Pregnancy Safe: Active";
+            safetyStatus.className = "pillar-status status-active";
+            if (safetyMeta) {
+                safetyMeta.textContent = activeAllergies.length > 0
+                    ? `Pregnancy Safe + ${activeAllergies.length} Allergen Filter(s)`
+                    : "Retinoids & High-Dose BHA Blocked";
+            }
+        } else if (activeAllergies.length > 0) {
+            safetyStatus.textContent = `${activeAllergies.length} Filter(s) Active`;
+            safetyStatus.className = "pillar-status status-protected";
+            if (safetyMeta) {
+                safetyMeta.textContent = `Screening: ${activeAllergies.join(", ")}`;
+            }
+        } else {
+            safetyStatus.textContent = "Protected";
+            safetyStatus.className = "pillar-status status-protected";
+            if (safetyMeta) safetyMeta.textContent = "Pregnancy & Allergen Filtering";
+        }
+    }
+
+    // 3. Regimen Protocol
+    if (regimenStatus) {
+        const adoptedRaw = localStorage.getItem(ADOPTED_REGIMEN_KEY);
+        const historyCount = getRoutineHistory().length;
+        if (adoptedRaw) {
+            regimenStatus.textContent = "Regimen Adopted";
+            regimenStatus.className = "pillar-status status-active";
+            if (regimenMeta) regimenMeta.textContent = `${historyCount} Snapshot(s) Archived • AM/PM Guarded`;
+        } else if (lastGeneratedRoutine) {
+            const amCount = (lastGeneratedRoutine.am || []).length;
+            const pmCount = (lastGeneratedRoutine.pm || []).length;
+            regimenStatus.textContent = "Ready";
+            regimenStatus.className = "pillar-status status-ready";
+            if (regimenMeta) regimenMeta.textContent = `${amCount} AM / ${pmCount} PM Steps Active`;
+        }
+    }
+}
+window.updateHeroTelemetryStatus = updateHeroTelemetryStatus;
+
+function loadSampleClinicalProfile() {
+    const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString().split("T")[0];
+
+    // 1. Populate sample Vanity Shelf products
+    const sampleVanity = [
+        {
+            id: "demo-vanity-1",
+            name: "La Roche-Posay Cicaplast Baume B5+",
+            category: "Moisturizer",
+            paoMonths: 6,
+            dateOpened: daysAgo(24)
+        },
+        {
+            id: "demo-vanity-2",
+            name: "The Ordinary Niacinamide 10% + Zinc 1%",
+            category: "Serum",
+            paoMonths: 12,
+            dateOpened: daysAgo(45)
+        },
+        {
+            id: "demo-vanity-3",
+            name: "CeraVe Hydrating Facial Cleanser",
+            category: "Cleanser",
+            paoMonths: 12,
+            dateOpened: daysAgo(62)
+        },
+        {
+            id: "demo-vanity-4",
+            name: "EltaMD UV Clear Broad-Spectrum SPF 46",
+            category: "SPF",
+            paoMonths: 6,
+            dateOpened: daysAgo(172)
+        }
+    ];
+    saveVanityItems(sampleVanity);
+
+    // 2. Populate 3-day lifestyle log
+    const d0 = daysAgo(0);
+    const d1 = daysAgo(1);
+    const d2 = daysAgo(2);
+    const sampleLogs = {
+        [d2]: { sleep: "< 6 hrs", stress: "High", dietTriggers: ["Dairy"], skinFeel: "Active Breakout", savedAt: d2 },
+        [d1]: { sleep: "6–8 hrs", stress: "Moderate", dietTriggers: ["None"], skinFeel: "Dry / Flaky", savedAt: d1 },
+        [d0]: { sleep: "8+ hrs", stress: "Low", dietTriggers: ["None"], skinFeel: "Calm", savedAt: d0 }
+    };
+    saveLifestyleLogs(sampleLogs);
+    if (typeof loadLifestyleTodayCheckin === "function") loadLifestyleTodayCheckin();
+    if (typeof updateLifestyleInsight === "function") updateLifestyleInsight();
+
+    // 3. Populate sample conflict analysis
+    const activeASelect = document.getElementById("activeA");
+    const activeBSelect = document.getElementById("activeB");
+    if (activeASelect && activeBSelect) {
+        activeASelect.value = "retinol";
+        activeBSelect.value = "aha_bha";
+        if (typeof handleConflictActiveChange === "function") {
+            handleConflictActiveChange();
+        } else if (typeof checkIngredientCompatibility === "function") {
+            checkIngredientCompatibility();
+        }
+    }
+
+    // 4. Bind demo owned products & save sample snapshot
+    saveBoundProducts({
+        "am-0": "demo-vanity-3",
+        "am-1": "demo-vanity-2",
+        "am-2": "demo-vanity-1",
+        "am-3": "demo-vanity-4"
+    });
+
+    const sampleRoutine = {
+        am: [
+            "Gentle Hydrating Barrier Cleanser",
+            "10% Niacinamide + Zinc Sebum Balancing Serum",
+            "Panthenol & Madecassoside Barrier Balm",
+            "Broad-Spectrum Zinc Mineral Sunscreen SPF 46+"
+        ],
+        pm: [
+            "Squalane Lipid Melting Pre-Cleanse",
+            "Gentle Hydrating Barrier Cleanser",
+            "10% Azelaic Acid Calm Serum",
+            "Ceramide & Cica Deep Recovery Cream"
+        ]
+    };
+    const sampleSnapshot = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString(),
+        skinType: "combination",
+        concerns: "barrier repair",
+        safetyFiltered: true,
+        routine: sampleRoutine
+    };
+    saveRoutineHistory([sampleSnapshot, ...getRoutineHistory().filter(s => s.date !== sampleSnapshot.date)]);
+
+    renderVanityShelf();
+    renderRoutineResults(sampleRoutine, { pregnancySafe: false, allergies: ["fragrance"] }, false, false);
+    if (typeof triggerCloudSync === "function") triggerCloudSync();
+    updateHeroTelemetryStatus();
+    showToast("Sample clinical profile loaded across Vanity, Logs, Lab & Regimen!", "success");
+}
+window.loadSampleClinicalProfile = loadSampleClinicalProfile;
 
