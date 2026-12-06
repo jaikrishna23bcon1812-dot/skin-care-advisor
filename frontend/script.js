@@ -1328,9 +1328,11 @@ function renderRoutineResults(routine, safetyProfile, shouldSwitchView = true, s
     };
 
     if (typeof document.startViewTransition === "function") {
-        document.startViewTransition(() => {
+        const vt = document.startViewTransition(() => {
             updateRoutineDOM();
         });
+        if (vt && vt.ready) vt.ready.catch(() => {});
+        if (vt && vt.finished) vt.finished.catch(() => {});
     } else {
         updateRoutineDOM();
     }
@@ -4847,9 +4849,11 @@ function switchAppView(viewName) {
     };
 
     if (typeof document.startViewTransition === 'function') {
-        document.startViewTransition(() => {
+        const vt = document.startViewTransition(() => {
             applyViewSwitch();
         });
+        if (vt && vt.ready) vt.ready.catch(() => {});
+        if (vt && vt.finished) vt.finished.catch(() => {});
     } else {
         applyViewSwitch();
     }
