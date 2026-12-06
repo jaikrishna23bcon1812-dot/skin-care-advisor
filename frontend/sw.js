@@ -4,27 +4,20 @@
 //             Bypass cache completely for /api/ and /health endpoints.
 // ============================================================
 
-const CACHE_NAME = "skincare-ai-clinical-v4";
+const CACHE_NAME = "skincare-ai-clinical-v5";
 
-// Core static assets to pre-cache on install
+// Core static assets to pre-cache on install (verified real single-shell files)
 const PRECACHE_ASSETS = [
     "/",
     "/index.html",
-    "/login.html",
-    "/register.html",
-    "/dashboard.html",
-    "/analysis.html",
-    "/routine.html",
-    "/progress.html",
-    "/compare.html",
-    "/community.html",
-    "/products.html",
-    "/profile.html",
-    "/settings.html",
     "/style.css",
     "/script.js",
     "/translations.js",
-    "/favicon.svg"
+    "/favicon.svg",
+    "/manifest.json",
+    "/icon-192.png",
+    "/icon-512.png",
+    "/icon-maskable-512.png"
 ];
 
 // ── INSTALL ────────────────────────────────────────────────
@@ -42,7 +35,7 @@ self.addEventListener("install", (event) => {
 });
 
 // ── ACTIVATE ───────────────────────────────────────────────
-// Delete all caches that do not match "skincare-advisor-v4"
+// Delete all caches that do not match "skincare-ai-clinical-v5"
 self.addEventListener("activate", (event) => {
     console.log("[SW] Activate — deleting stale caches not matching", CACHE_NAME);
 
@@ -132,8 +125,8 @@ async function staleWhileRevalidate(request) {
 self.addEventListener("push", (event) => {
     let data = {
         title : "AI Skin Care Advisor",
-        body  : "You have a new skincare update! 🌿",
-        icon  : "/favicon.svg",
+        body  : "You have a new skincare update!",
+        icon  : "/icon-192.png",
         badge : "/favicon.svg",
         url   : "/"
     };
@@ -148,7 +141,7 @@ self.addEventListener("push", (event) => {
 
     const options = {
         body   : data.body,
-        icon   : data.icon   || "/favicon.svg",
+        icon   : data.icon   || "/icon-192.png",
         badge  : data.badge  || "/favicon.svg",
         tag    : "skincare-push",
         renotify: false,
