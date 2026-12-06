@@ -4749,7 +4749,15 @@ function switchAppView(viewName) {
             }
         });
 
-        // 3. Scroll to top smoothly
+        // 3. Refresh overview telemetry when returning to home
+        if (baseName === 'home' && typeof updateOverviewTelemetry === 'function') {
+            updateOverviewTelemetry();
+        }
+        if (baseName === 'home' && typeof updateHeroTelemetryStatus === 'function') {
+            updateHeroTelemetryStatus();
+        }
+
+        // 4. Scroll to top smoothly
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
         // Trigger resize event for canvas / image slider refits
@@ -4766,15 +4774,18 @@ function switchAppView(viewName) {
 }
 window.switchAppView = switchAppView;
 
-// Bind click events for all [data-target] elements
+// Bind click events for all [data-target] view triggers (skipping .tech-pill-group wrappers)
 document.addEventListener('click', function(e) {
-    const trigger = e.target && e.target.closest ? e.target.closest('[data-target]') : null;
+    const trigger = e.target && e.target.closest ? e.target.closest('[data-target]:not(.tech-pill-group)') : null;
     if (!trigger) return;
 
     const target = trigger.getAttribute('data-target');
     if (target) {
-        e.preventDefault();
-        switchAppView(target);
+        const baseName = target.replace(/^view-/, '');
+        if (document.getElementById(`view-${baseName}`)) {
+            e.preventDefault();
+            switchAppView(baseName);
+        }
     }
 });
 
