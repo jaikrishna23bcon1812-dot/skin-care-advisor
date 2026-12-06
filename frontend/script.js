@@ -105,10 +105,10 @@ function toggleTheme() {
 window.toggleTheme = toggleTheme;
 window.toggleDarkMode = toggleTheme;
 
-// Immediate theme application to prevent unstyled flash (Default: Clinical Light Mode)
+// Immediate theme application to prevent unstyled flash (Default: Hero Deep Dark Mode)
 (function () {
     const saved = localStorage.getItem("theme");
-    if (saved === "dark") {
+    if (saved !== "light") {
         document.body.classList.add("dark-mode");
         document.body.classList.remove("light-mode");
         if (document.documentElement) {
@@ -127,7 +127,7 @@ window.toggleDarkMode = toggleTheme;
 
 window.addEventListener("DOMContentLoaded", function () {
     const saved = localStorage.getItem("theme");
-    const isDark = saved === "dark";
+    const isDark = saved !== "light";
     if (isDark) {
         document.body.classList.add("dark-mode");
         document.body.classList.remove("light-mode");
@@ -421,6 +421,8 @@ async function analyzePhoto() {
 
     const analyzeBtn = document.getElementById("analyzePhotoBtn");
     const origText = analyzeBtn ? analyzeBtn.textContent : "";
+    const previewWrap = document.getElementById("photoPreviewContainer");
+    if (previewWrap) previewWrap.classList.add("is-scanning");
     if (analyzeBtn) {
         analyzeBtn.disabled = true;
         analyzeBtn.textContent = "Scanning Skin Matrix...";
@@ -430,7 +432,6 @@ async function analyzePhoto() {
     if (resultsCard) {
         resultsCard.classList.remove("hidden");
         toggleSkeleton(true);
-        resultsCard.scrollIntoView({ behavior: "smooth" });
     }
 
     try {
@@ -446,7 +447,11 @@ async function analyzePhoto() {
         const routineSubtitle = document.getElementById("routineSubtitle");
         if (data.detectedConcerns && data.detectedConcerns.length > 0) {
             if (routineTitle) routineTitle.textContent = "Visual Analysis: " + data.detectedConcerns.join(" • ");
-            if (routineSubtitle) routineSubtitle.textContent = data.summary || "AI-detected barrier condition and targeted treatment regimen.";
+            if (routineSubtitle) {
+                const summaryStr = data.summary || "AI-detected barrier condition and targeted treatment regimen.";
+                if (typeof revealTextSmoothly === "function") revealTextSmoothly(routineSubtitle, summaryStr);
+                else routineSubtitle.textContent = summaryStr;
+            }
         }
 
         renderRoutineResults(data.routine);
@@ -469,6 +474,7 @@ async function analyzePhoto() {
             ]
         });
     } finally {
+        if (previewWrap) previewWrap.classList.remove("is-scanning");
         toggleSkeleton(false);
         if (analyzeBtn) {
             analyzeBtn.disabled = false;
@@ -548,6 +554,10 @@ async function handleAnalyze(e) {
     const allergies = Array.from(document.querySelectorAll(".allergy-chip.active")).map(el => el.dataset.allergy).filter(Boolean);
     const safetyProfile = { pregnancySafe, allergies };
 
+    if (typeof updateAIProcessingStage === "function") updateAIProcessingStage(0, "Preparing profile & exposome context...");
+    await new Promise((r) => setTimeout(r, 90));
+    if (typeof updateAIProcessingStage === "function") updateAIProcessingStage(1, "Applying Safety Gate constraints...");
+
     const payload = {
         skinType,
         concern,
@@ -557,15 +567,26 @@ async function handleAnalyze(e) {
     };
 
     try {
+        if (typeof updateAIProcessingStage === "function") updateAIProcessingStage(2, "Querying Groq Llama 3.3 formulation engine...");
         const res = await apiFetch("/api/analysis/routine", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
         });
+        if (!res.ok) throw new Error(`Analysis endpoint status ${res.status}`);
+        if (typeof updateAIProcessingStage === "function") updateAIProcessingStage(3, "Sanitizing output with Safety Gate...");
         const data = await res.json();
+        if (typeof updateAIProcessingStage === "function") updateAIProcessingStage(4, "Rendering regimen...", true);
         renderRoutineResults(data.routine, safetyProfile);
+        const subtitleEl = document.getElementById("routineSubtitle");
+        if (subtitleEl && typeof revealTextSmoothly === "function") {
+            revealTextSmoothly(subtitleEl, `Protocol formulated for ${skinType} skin targeting ${concern}${safetyProfile.pregnancySafe || safetyProfile.allergies.length ? " with Safety Gate active" : ""}.`);
+        }
         showToast("Personalized AI regimen generated with climate & lifestyle context!", "success");
     } catch (err) {
+        if (typeof showAIProcessingError === "function") {
+            showAIProcessingError("Live AI engine unavailable (" + err.message + "). Clinical fallback is ready or click Retry.");
+        }
         // Clinical fallback adjusted for environmental, barrier, and safety needs
         const fallbackAm = [
             "Gentle Balancing Gel Cleanser",
@@ -584,7 +605,7 @@ async function handleAnalyze(e) {
             am: fallbackAm,
             pm: fallbackPm
         }, safetyProfile);
-        showToast("Personalized clinical regimen generated!", "success");
+        showToast("Personalized clinical regimen generated (offline fallback)!", "info");
     } finally {
         toggleSkeleton(false);
     }
@@ -1485,17 +1506,21 @@ function applyClimateUI(data) {
     // Animate circular gauge and smooth number counter roll up
     updateUVGauge(data.uv);
 
+    const uv = Number(data.uv) || 0;
+    const climateSkel = document.getElementById("climateSkeleton");
+    if (climateSkel) climateSkel.classList.add("hidden");
+
     if (uvDotEl) {
         uvDotEl.className = "uv-status-dot";
         if (uv < 3) {
             uvDotEl.classList.add("dot-low");
-            uvDotEl.textContent = "🟢 Low";
+            uvDotEl.textContent = "Low";
         } else if (uv < 6) {
             uvDotEl.classList.add("dot-moderate");
-            uvDotEl.textContent = "🟡 Moderate";
+            uvDotEl.textContent = "Moderate";
         } else {
             uvDotEl.classList.add("dot-high");
-            uvDotEl.textContent = "🔴 High";
+            uvDotEl.textContent = "High";
         }
     }
 
@@ -2443,6 +2468,7 @@ function autoSaveTodayLifestyle() {
     }
     updateLifestyleInsight();
     if (typeof updateOverviewTelemetry === "function") updateOverviewTelemetry();
+    if (typeof fetchSkinInsights === "function") fetchSkinInsights(false);
 }
 
 function handleLifestyleSubmit(e) {
@@ -3735,6 +3761,16 @@ function buildClinicalReportHTML() {
         month: "long",
         day: "numeric"
     });
+    const patientEmail = localStorage.getItem("skin_email") || "";
+    const patientName = localStorage.getItem("rememberedGoogleName") || (patientEmail ? patientEmail.split("@")[0] : "Guest Patient");
+    const isPregPrint = !!document.getElementById("pregnancySafeToggle")?.checked;
+    const printAllergies = Array.from(document.querySelectorAll(".allergy-chip.active")).map(el => el.dataset.allergy).filter(Boolean);
+    const safetyStatusPrint = isPregPrint || printAllergies.length > 0
+        ? `${isPregPrint ? "Pregnancy Safe Active" : "Standard Pregnancy"}${printAllergies.length ? ` • Excluded: ${printAllergies.join(", ")}` : ""}`
+        : "Standard Active Tolerance";
+    const insightsPrintHtml = (typeof window.lastSkinInsights === "object" && window.lastSkinInsights?.summary)
+        ? `<section class="print-report-section"><h2 class="print-section-heading">3b. AI Telemetry Insights (${window.lastSkinInsights.source === "groq" ? "Llama 3.3" : "Rule-based"})</h2><p class="print-insight-summary">${escapeHtmlSafe(window.lastSkinInsights.summary)}</p></section>`
+        : "";
     const skinTypeEl = document.getElementById("skinType");
     const rawSkinType = skinTypeEl ? skinTypeEl.value : "combination";
     const skinTypeCapitalized = rawSkinType.charAt(0).toUpperCase() + rawSkinType.slice(1) + " Skin";
@@ -3915,9 +3951,10 @@ function buildClinicalReportHTML() {
                 <div style="font-size: 8pt; color: #475569;">Prepared by SkinCare AI Clinical Engine for Patient Self-Care &amp; Dermatologist Consultation</div>
             </div>
             <div class="print-meta-box">
+                <div><strong>Patient:</strong> ${escapeHtmlSafe(patientName)}${patientEmail ? ` (${escapeHtmlSafe(patientEmail)})` : ""}</div>
                 <div><strong>Report Date:</strong> ${todayStr}</div>
+                <div><strong>Safety Gate:</strong> ${escapeHtmlSafe(safetyStatusPrint)}</div>
                 <div><strong>Regimen Ref:</strong> CLIN-AI-${Date.now().toString().slice(-6)}</div>
-                <div><strong>Status:</strong> Active Protocol</div>
             </div>
         </header>
 
@@ -3992,6 +4029,7 @@ function buildClinicalReportHTML() {
                 </div>
             </div>
         </section>
+        ${insightsPrintHtml}
 
         <section class="print-report-section">
             <h2 class="print-section-heading">4. Vanity Shelf Expiry &amp; Oxidation Audit</h2>
@@ -4540,6 +4578,9 @@ window.addEventListener("DOMContentLoaded", () => {
     renderRoutineHistoryPanel();
     updateHeroTelemetryStatus();
     updateOverviewTelemetry();
+    if (typeof fetchSkinInsights === "function") {
+        fetchSkinInsights(false);
+    }
 
     // Wire Export Dermatologist Summary button & Topbar Export CTA
     const exportBtn = document.getElementById("exportSummaryBtn");
@@ -5002,6 +5043,7 @@ function loadSampleClinicalProfile() {
     if (typeof triggerCloudSync === "function") triggerCloudSync();
     updateHeroTelemetryStatus();
     updateOverviewTelemetry();
+    if (typeof fetchSkinInsights === "function") fetchSkinInsights(true);
     showToast("Sample clinical profile loaded across Vanity, Logs, Lab & Regimen!", "success");
 }
 window.loadSampleClinicalProfile = loadSampleClinicalProfile;
@@ -5025,22 +5067,39 @@ function resetDemoProfile() {
     if (typeof renderLifestyleHistory === "function") {
         renderLifestyleHistory();
     }
-    if (typeof renderRoutineHistory === "function") {
-        renderRoutineHistory();
+    if (typeof renderRoutineHistoryPanel === "function") {
+        renderRoutineHistoryPanel();
     }
-    const resultsContainer = document.getElementById("resultsContent");
-    if (resultsContainer) {
-        resultsContainer.innerHTML = "";
+    if (typeof renderRoutineResults === "function") {
+        renderRoutineResults({
+            am: [
+                "Gentle Balancing Cleanser",
+                "Hydrating Niacinamide Serum",
+                "Barrier Restorative Lotion",
+                "Daily Mineral Sunscreen SPF 50"
+            ],
+            pm: [
+                "Nourishing Pre-Cleanse Oil",
+                "Gentle Hydrating Cleanser",
+                "Restorative Ceramide Night Cream",
+                "Overnight Calming Treatment"
+            ]
+        }, null, false, false);
     }
-    const resultsSection = document.getElementById("resultsSection");
-    if (resultsSection) {
-        resultsSection.classList.add("hidden");
+    if (typeof renderAdoptedTrackerUI === "function") {
+        renderAdoptedTrackerUI();
+    }
+    if (typeof updateStreakAdherenceRing === "function") {
+        updateStreakAdherenceRing();
     }
     if (typeof updateHeroTelemetryStatus === "function") {
         updateHeroTelemetryStatus();
     }
     if (typeof updateOverviewTelemetry === "function") {
         updateOverviewTelemetry();
+    }
+    if (typeof fetchSkinInsights === "function") {
+        fetchSkinInsights(true);
     }
     if (typeof showToast === "function") {
         showToast("Demo records cleared. Workspace reset to baseline.", "info");
@@ -5495,4 +5554,204 @@ function renderClinicalAuditAccordion(routine, safetyProfile) {
     `;
 }
 window.renderClinicalAuditAccordion = renderClinicalAuditAccordion;
+
+// ==========================================================================
+// PHASE 2: LIVE AI PROCESSING, SMOOTH TEXT REVEAL & AI TELEMETRY INSIGHTS
+// ==========================================================================
+
+window.lastSkinInsights = null;
+
+function revealTextSmoothly(element, fullText) {
+    if (!element) return;
+    const text = String(fullText || "");
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        element.textContent = text;
+        return;
+    }
+    if (element._revealTimer) clearInterval(element._revealTimer);
+    element.textContent = "";
+    let idx = 0;
+    const chunk = Math.max(2, Math.ceil(text.length / 26));
+    element._revealTimer = setInterval(() => {
+        idx = Math.min(text.length, idx + chunk);
+        element.textContent = text.slice(0, idx);
+        if (idx >= text.length) {
+            clearInterval(element._revealTimer);
+            element._revealTimer = null;
+        }
+    }, 18);
+}
+window.revealTextSmoothly = revealTextSmoothly;
+
+function updateAIProcessingStage(stageIndex, statusMessage, isComplete = false) {
+    const panel = document.getElementById("aiProcessingPanel");
+    if (!panel) return;
+    panel.classList.remove("hidden", "is-error");
+    const statusEl = document.getElementById("aiProcessingStatus");
+    if (statusEl && statusMessage) statusEl.textContent = statusMessage;
+
+    const retryBtn = document.getElementById("retryAnalysisBtn");
+    if (retryBtn) retryBtn.classList.add("hidden");
+
+    const steps = panel.querySelectorAll(".ai-stage-step");
+    steps.forEach((stepEl, idx) => {
+        stepEl.classList.remove("is-done", "is-active");
+        if (isComplete || idx < stageIndex) {
+            stepEl.classList.add("is-done");
+        } else if (idx === stageIndex) {
+            stepEl.classList.add("is-active");
+        }
+    });
+}
+window.updateAIProcessingStage = updateAIProcessingStage;
+
+function showAIProcessingError(message) {
+    const panel = document.getElementById("aiProcessingPanel");
+    if (!panel) return;
+    panel.classList.remove("hidden");
+    panel.classList.add("is-error");
+    const statusEl = document.getElementById("aiProcessingStatus");
+    if (statusEl) statusEl.textContent = message || "Request failed. Retry or continue with clinical fallback.";
+    const retryBtn = document.getElementById("retryAnalysisBtn");
+    if (retryBtn) retryBtn.classList.remove("hidden");
+}
+window.showAIProcessingError = showAIProcessingError;
+
+function syncHomeAdherenceMeter() {
+    const barFill = document.getElementById("homeAdherenceFill");
+    const pctLabel = document.getElementById("homeAdherencePct");
+    if (!barFill && !pctLabel) return;
+    let pct = 0;
+    try {
+        const savedRegimen = JSON.parse(localStorage.getItem(ADOPTED_REGIMEN_KEY) || "null");
+        const today = getTodayKey();
+        if (savedRegimen && ((savedRegimen.am && savedRegimen.am.length) || (savedRegimen.pm && savedRegimen.pm.length))) {
+            const checks = getAdoptedChecks();
+            const total = (savedRegimen.am?.length || 0) + (savedRegimen.pm?.length || 0);
+            const amDone = (savedRegimen.am || []).filter((_, i) => !!checks.am?.[i]).length;
+            const pmDone = (savedRegimen.pm || []).filter((_, i) => !!checks.pm?.[i]).length;
+            pct = total > 0 ? Math.round(((amDone + pmDone) / total) * 100) : 0;
+        } else {
+            const trackerData = JSON.parse(localStorage.getItem(TRACKER_STORAGE_KEY) || "{}");
+            const amDone = trackerData.am && trackerData.currentDay === today;
+            const pmDone = trackerData.pm && trackerData.currentDay === today;
+            pct = (amDone ? 50 : 0) + (pmDone ? 50 : 0);
+        }
+    } catch (_) {}
+    if (barFill) barFill.style.width = `${pct}%`;
+    if (pctLabel) pctLabel.textContent = `${pct}%`;
+}
+
+const _origUpdateOverviewTelemetry = window.updateOverviewTelemetry;
+window.updateOverviewTelemetry = function () {
+    if (typeof _origUpdateOverviewTelemetry === "function") {
+        _origUpdateOverviewTelemetry();
+    }
+    syncHomeAdherenceMeter();
+};
+
+async function fetchSkinInsights(forceRefresh = false) {
+    const card = document.getElementById("aiInsightsCard");
+    if (!card) return;
+
+    const skeleton = document.getElementById("insightsSkeleton");
+    const contentWrap = document.getElementById("insightsContent");
+    const badgeEl = document.getElementById("insightsSourceBadge");
+    const summaryEl = document.getElementById("insightsSummaryText");
+    const suggestionsEl = document.getElementById("insightsSuggestionsList");
+    const metricsEl = document.getElementById("insightsMetricsRow");
+    const disclaimerEl = document.getElementById("insightsDisclaimer");
+    const emptyActionEl = document.getElementById("insightsEmptyAction");
+
+    if (skeleton) skeleton.classList.remove("hidden");
+    if (contentWrap) contentWrap.classList.add("hidden");
+
+    const logsMap = (typeof getLifestyleLogs === "function") ? getLifestyleLogs() : {};
+    const logsArr = Object.keys(logsMap).sort().map((dateKey) => ({
+        date: dateKey,
+        sleep: logsMap[dateKey].sleep || "",
+        stress: logsMap[dateKey].stress || "",
+        triggers: Array.isArray(logsMap[dateKey].dietTriggers)
+            ? logsMap[dateKey].dietTriggers
+            : (logsMap[dateKey].triggers || []),
+        feel: logsMap[dateKey].skinFeel || logsMap[dateKey].feel || ""
+    }));
+
+    const headers = { "Content-Type": "application/json" };
+    const token = typeof getAuthToken === "function" ? getAuthToken() : null;
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+
+    const isPregSafe = !!document.getElementById("pregnancySafeToggle")?.checked;
+    const allergies = Array.from(document.querySelectorAll(".allergy-chip.active")).map(el => el.dataset.allergy).filter(Boolean);
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/api/insights`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+                logs: logsArr,
+                safetyProfile: { pregnancySafe: isPregSafe, allergies }
+            })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `Status ${res.status}`);
+
+        window.lastSkinInsights = data;
+
+        if (badgeEl) {
+            const isGroq = data.source === "groq";
+            badgeEl.textContent = isGroq ? "Llama 3.3" : "Rule-based";
+            badgeEl.className = `insights-source-badge ${isGroq ? "source-groq" : "source-rule"}`;
+        }
+
+        if (summaryEl) {
+            if (forceRefresh) revealTextSmoothly(summaryEl, data.summary || "");
+            else summaryEl.textContent = data.summary || "";
+        }
+
+        if (suggestionsEl) {
+            suggestionsEl.innerHTML = (data.suggestions || []).map((item) => `<li>${escapeHtmlSafe(item)}</li>`).join("");
+        }
+
+        if (metricsEl) {
+            const m = data.metrics || {};
+            if (m.insufficientData) {
+                metricsEl.innerHTML = `<span class="insight-metric-chip">Logged Days: <strong class="mono-metric">${m.entriesAnalyzed ?? 0}/3</strong></span>`;
+                if (emptyActionEl) emptyActionEl.classList.remove("hidden");
+            } else {
+                if (emptyActionEl) emptyActionEl.classList.add("hidden");
+                const deltaSign = (m.weekOverWeekChangePct || 0) > 0 ? "+" : "";
+                metricsEl.innerHTML = `
+                    <span class="insight-metric-chip">Barrier Avg: <strong class="mono-metric">${m.avgBarrierScore ?? "--"}/100</strong></span>
+                    <span class="insight-metric-chip">Trend Delta: <strong class="mono-metric">${deltaSign}${m.weekOverWeekChangePct ?? 0}%</strong></span>
+                    <span class="insight-metric-chip">Avg Sleep: <strong class="mono-metric">${m.avgSleepHours ?? "--"}h</strong></span>
+                    <span class="insight-metric-chip">Top Trigger: <strong>${escapeHtmlSafe(m.strongestTrigger || "None")}</strong></span>
+                `;
+            }
+        }
+
+        if (disclaimerEl && data.disclaimer) {
+            disclaimerEl.textContent = data.disclaimer;
+        }
+    } catch (err) {
+        if (badgeEl) {
+            badgeEl.textContent = "Offline Fallback";
+            badgeEl.className = "insights-source-badge source-rule";
+        }
+        if (summaryEl) {
+            summaryEl.textContent = "Unable to reach /api/insights right now. Ensure your backend is running or click Retry.";
+        }
+        if (suggestionsEl) {
+            suggestionsEl.innerHTML = "<li>Keep logging daily sleep, stress, and triggers in Vanity &amp; Logs.</li>";
+        }
+        if (metricsEl) metricsEl.innerHTML = "";
+        if (emptyActionEl) emptyActionEl.classList.remove("hidden");
+    } finally {
+        if (skeleton) skeleton.classList.add("hidden");
+        if (contentWrap) contentWrap.classList.remove("hidden");
+    }
+}
+window.fetchSkinInsights = fetchSkinInsights;
+
 
