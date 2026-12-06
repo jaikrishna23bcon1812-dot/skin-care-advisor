@@ -1,152 +1,143 @@
-# SkinCare AI — Dermatological Intelligence & Routine Telemetry Platform
+# SkinCare AI Advisor
 
-**SkinCare AI** is a full-stack clinical skincare advisor designed around a modern dermatology dashboard workspace. It combines multimodal AI analysis (powered by Google Gemini), real-time climate and UV telemetry, deterministic pregnancy and allergen Safety Gate enforcement, INCI label auditing, and cloud-synchronized regimen tracking.
-
----
-
-## Core Capabilities
-
-### 1. Clinical AI Dermatology Dashboard
-- **Slim Icon Rail & Workspace Topbar**: Multi-view clinical shell switching seamlessly across **Overview**, **AI Consultation**, **Active Regimen**, **Climate & UV**, **Vanity & Logs**, **Ingredient Lab**, and **Skin Journey** (`frontend/index.html`, `frontend/style.css`).
-- **Interactive Facial Zone Heatmap & Telemetry**: Anatomical SVG face diagram syncing forehead, T-zone, cheeks, and chin zones with the user's skin profile, paired with barrier score indicators, active alerts, and routine adherence progress.
-- **One-Click Clinical Demo & Reset**: Populate realistic sample data across Vanity, Lifestyle Logs, Ingredient Lab, and Active Regimen (`✨`), or clear all local demo data back to baseline with `#resetDemoProfileBtn` (`🔄`).
-- **Print-Ready Dermatologist Export**: Dedicated `@media print` A4 clinical report layout for exporting regimen summaries.
-
-### 2. Multimodal AI Skin Consultation & Deterministic Safety Gate
-- **Profile & Photo Analysis**: Supports structured questionnaire analysis (`POST /api/analysis` / `POST /api/analysis/routine`) and camera/upload photo analysis (`POST /api/analysis/photo`) using `@google/generative-ai`.
-- **Deterministic Server-Side Safety Gate (`enforceSafetySanitizer`)**: Runs deterministically on every AI output in `backend/routes/analysis.js` regardless of model variance:
-  - **Pregnancy / Nursing Safe Mode (`pregnancySafe: true`)**: Strips or replaces retinoids (`retinol`, `retinal`, `adapalene`, `tretinoin`, `bakuchiol`), `hydroquinone`, and `arbutin` with pregnancy-safe `10% Azelaic Acid Barrier Serum`.
-  - **Allergen Filtering**: Screens and substitutes `salicylates`, `nuts` (mandelic/almond/argan/shea), and `fragrance` / `parfum` / `essential oils` (with case-insensitive allergen matching and explicit `safetyFiltered` flag).
-- **Automated Verification Suite**: Verified locally via `node backend/verify-safety.js`.
-
-### 3. Ingredient Lab & Raw INCI Label Paste Analyzer
-- **Active Compatibility Checker**: Evaluates layering conflicts (e.g., Retinol + AHA/BHA, Retinol + Benzoyl Peroxide, Vitamin C + Copper Peptides).
-- **Pore-Clogging Scanner & Full INCI Label Analyzer (`#inciScannerCard`)**: Parses comma- or semicolon-separated INCI lists and classifies triggers across four clinical categories with color-coded badges:
-  1. **Pregnancy / Nursing Contraindications** (`Retinol`, `Retinal`, `Tretinoin`, `Adapalene`, `Tazarotene`, `Hydroquinone`, `Salicylic Acid`, `Arbutin`)
-  2. **High-Comedogenic / Pore-Clogging Triggers** (`Isopropyl Myristate`, `Coconut Oil`, `Cocos Nucifera`, `Cocoa Butter`, `Lanolin`, `Algae Extract`, `Ethylhexyl Palmitate`)
-  3. **Fungal-Acne (*Malassezia*) Triggers** (`Polysorbate 20`, `Polysorbate 60`, `Polysorbate 80`, `Lauric Acid`, `Myristic Acid`, `Stearic Acid`, `Galactomyces`)
-  4. **Common Irritants & Allergens** (`Fragrance`, `Parfum`, `Denatured Alcohol`, `Alcohol Denat`, `Essential Oil`, `Linalool`, `Limonene`)
-
-### 4. Vanity Shelf PAO Binding, Climate Telemetry & Skin Journey
-- **Vanity Shelf ↔ Regimen Product Binding**: Track owned products with Period-After-Opening (PAO) expiry dates and bind owned products directly to AM/PM regimen steps (`skincare_bound_products`).
-- **Live UV & Climate Sync**: Queries Open-Meteo / geolocation weather telemetry to adapt hydration and SPF guidance.
-- **Trigger & Lifestyle Logger**: Tracks hydration, sleep, stress, sugar, and dairy correlations (`skincare_daily_logs`).
-- **Interactive Before/After Visual Journey**: 50/50 drag comparison slider between baseline (Day 1) and current (Day 30) skin photos.
-- **PWA & Cold-Start Mitigation**: Installable Service Worker (`frontend/sw.js`, cache version `skincare-ai-clinical-v4`) and silent startup ping to `GET /api/health`.
-
-### 5. Authentication & Cloud Sync
-- **JWT + Google OAuth Sign-In**: Standard email/password registration and login plus Google Identity Services (`POST /api/auth/google`) backed by `google-auth-library`.
-- **Cloud Synchronization**: Syncs routine snapshots, vanity shelf items, daily logs, and streak metrics across devices (`PUT /api/auth/sync`, `PUT /api/auth/streak`), plus account privacy/data export and deletion controls (`GET /api/auth/export-data`, `DELETE /api/auth/account`).
+A full-stack **Clinical Dermatology & Ingredient Telemetry PWA** built with zero-bundler Vanilla HTML5/CSS3/ES6+, Node.js/Express, MongoDB Atlas, and **Groq Llama 3.3** (`llama-3.3-70b-versatile`) with a deterministic **Clinical Safety Gate** engine.
 
 ---
 
-## Tech Stack
+## Core Clinical Capabilities
 
-- **Frontend**: Vanilla HTML5, CSS3 (custom design tokens, dark/light theme, `@media print`), ES6+ JavaScript, Service Worker PWA (`frontend/sw.js`).
-- **Backend**: Node.js (CommonJS), Express `^4.21.2`, Mongoose `^8.9.5`, JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, `google-auth-library`, `multer`, `@google/generative-ai`.
-- **Database**: MongoDB (Atlas or local `mongod`).
+- **Spatial Dark-Glass Clinical UI (`v9`)**: Translucent glassmorphic workspace with an interactive **AI Doctor Facial Zone Scanner** (`Forehead`, `T-Zone`, `Cheeks`, `Chin`), 5 animated SVG epidermal telemetry rings, and high-contrast light/dark mode persistence.
+- **Groq Llama 3.3 Routine Formulation (`POST /api/analysis/routine`)**: Generates personalized AM/PM skincare protocols calibrated to phenotype, climate exposome, and medical safety constraints, backed by a deterministic clinical fallback when offline or unkeyed.
+- **Deterministic Clinical Safety Gate (`enforceSafetySanitizer`)**: Hard-enforces ingredient exclusions across AI outputs for **Pregnancy/Nursing** (strips retinoids, hydroquinone, high-dose BHA) and allergies (**Salicylates**, **Fragrance/Essential Oils**, **Nuts/Mandelic Acid**, **Rosacea sensitivity**), verified continuously via `backend/verify-safety.js`.
+- **Longitudinal AI Telemetry Insights (`POST /api/insights`)**: Computes average barrier score, week-over-week trend delta, sleep/stress metrics, and top breakout triggers from lifestyle logs using Groq Llama 3.3 + deterministic rule-based fallback.
+- **Live 5-Stage AI Processing Pipeline & Optical Vision Triage**: Real-time staged execution progress during consultation + WebRTC camera / photo upload scanner (`POST /api/analysis/photo`).
+- **Command Palette & Ergonomics**: Instant `Ctrl / Cmd + K` modal navigation & workflow launcher, `?` keyboard shortcut reference, and arrow-key skin journey comparison scrubbing.
+- **Ingredient Lab & 4-Axis INCI Scanner**: Active layering interaction matrix (`Retinol + AHA/BHA`, etc.), comedogenic screener, and full INCI label scanner flagging pregnancy contraindications, pore-clogging lipids, Malassezia triggers, and common irritants.
+- **Exposome Shield, PAO Vanity & Clinical A4 PDF Export**: Live Open-Meteo UV/humidity alerts, Period-After-Opening shelf countdowns bound to AM/PM routine steps, bilingual EN/HI translation (`translations.js`), and print-ready A4 dermatologist reports.
 
 ---
 
-## Repository Layout
+## System Architecture
+
+```mermaid
+flowchart LR
+    UI["Vercel PWA Frontend<br/>Vanilla HTML5 / CSS3 / ES6+ &amp; SW v9"]
+    GIS["Google Identity Services<br/>OAuth 2.0"]
+    METEO["Open-Meteo API<br/>Live UV &amp; Humidity"]
+    API["Render Express Backend<br/>server.js + Safety Gate"]
+    GROQ["Groq Cloud API<br/>Llama 3.3 70B Versatile"]
+    DB["MongoDB Atlas<br/>Mongoose User Vault"]
+
+    UI <-->|"HTTPS JSON / JWT"| API
+    UI <-->|"GPS Weather"| METEO
+    UI <-->|"ID Token"| GIS
+    API <-->|"Formulation &amp; Insights"| GROQ
+    API <-->|"Users, Routines &amp; Sync"| DB
+```
+
+---
+
+## API Reference
+
+| Method | Endpoint | Auth | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health`, `/api/health` | Public | Liveness check returning uptime and `groqConfigured` flag |
+| `POST` | `/api/analysis`, `/api/analysis/routine` | Optional | Generates AM/PM routine via Groq Llama 3.3 or fallback, sanitized by Safety Gate |
+| `POST` | `/api/analysis/photo` | Optional | Vision analysis for uploaded skin check-in photo |
+| `POST` | `/api/insights` | Optional JWT | Computes barrier metrics + personalized recommendations from lifestyle logs |
+| `POST` | `/api/auth/register` | Public | Registers account (`bcrypt` hashed password) & issues JWT |
+| `POST` | `/api/auth/login` | Public | Authenticates email/password credentials & issues JWT |
+| `POST` | `/api/auth/google` | Public | Verifies Google OAuth ID token & issues JWT |
+| `GET` | `/api/auth/profile`, `/api/auth/me` | Bearer JWT | Returns sanitized user profile, streak, vanity & lifestyle history |
+| `PUT` | `/api/auth/sync` | Bearer JWT | Atomic validated sync of skin profile, vanity items, lifestyle logs & routine history |
+| `PUT` | `/api/auth/streak` | Bearer JWT | Updates adherence streak counter |
+| `PUT` | `/api/auth/change-password` | Bearer JWT | Changes account password after verifying current hash |
+| `GET` | `/api/auth/export-data` | Bearer JWT | GDPR JSON export of all stored user records |
+| `DELETE` | `/api/auth/progress-photos` | Bearer JWT | Removes stored baseline/current skin check-in photos |
+| `DELETE` | `/api/auth/account` | Bearer JWT | Permanently deletes user account & cloud state |
+
+---
+
+## Project Structure
 
 ```text
 skin-care-advisor/
-├── README.md
-├── LICENSE
+├── frontend/
+│   ├── index.html              # Single-page Clinical Telemetry Workspace (7 views + modals)
+│   ├── style.css               # Dark-glass v9 design system + @media print A4 layout
+│   ├── script.js               # State engine, Safety Gate UX, INCI scanner, Telemetry & Print
+│   ├── command-palette.js      # Ctrl+K command palette, ? shortcuts & modal focus trapping
+│   ├── translations.js         # English / Hindi bilingual runtime dictionaries
+│   ├── sw.js                   # Service Worker (CACHE_NAME: skincare-ai-clinical-v9)
+│   ├── manifest.json           # PWA manifest & icon definitions
+│   ├── favicon.svg             # Vector emblem
+│   └── icon-*.png              # 192px, 512px, maskable-512px PWA icons
 ├── backend/
-│   ├── server.js                # Express app setup, CORS, /health & /api/health, API mounts
-│   ├── verify-safety.js         # Deterministic Safety Gate test suite (4 assertions)
-│   ├── package.json             # Express, Mongoose, Gemini AI, Google Auth dependencies
-│   ├── .env.example             # Environment variable template
-│   ├── models/
-│   │   ├── User.js              # User profile, cloud vanity/logs/routines, streak, Google ID
-│   │   ├── Analysis.js
-│   │   ├── Comparison.js
-│   │   ├── Post.js
-│   │   └── Progress.js
+│   ├── server.js               # Express host, Helmet, CORS, fail-fast startup, JSON error handling
 │   ├── routes/
-│   │   ├── auth.js              # Register, login, Google OAuth, profile, sync, export, delete
-│   │   ├── analysis.js          # Gemini routine/photo analysis & enforceSafetySanitizer
-│   │   ├── community.js
-│   │   ├── comparison.js
-│   │   ├── progress.js
-│   │   └── reminder.js
-│   └── utils/
-│       ├── emailService.js
-│       └── reminderScheduler.js
-└── frontend/
-    ├── index.html               # Single-shell clinical multi-view dashboard UI
-    ├── style.css                # Clinical Light/Dark design tokens, dashboard & INCI styles
-    ├── script.js                # Dashboard state, INCI scanner, cloud sync, telemetry & UI handlers
-    ├── sw.js                    # Service worker (skincare-ai-clinical-v4)
-    ├── manifest.json
-    ├── favicon.svg
-    └── translations.js
+│   │   ├── analysis.js         # Groq Llama 3.3 consultation + enforceSafetySanitizer()
+│   │   ├── insights.js         # Longitudinal metrics + AI/rule-based recommendations
+│   │   └── auth.js             # Auth, Google OAuth, hardened PUT /sync, GDPR export/delete
+│   ├── models/
+│   │   └── User.js             # Mongoose schema for users, vanity, logs, routines & lastSyncedAt
+│   ├── verify-safety.js        # Deterministic Safety Gate regression suite (4 clinical assertions)
+│   ├── .env.example            # Required and optional environment variable template
+│   └── package.json            # Express backend dependencies
+├── SELECTOR_CHECKLIST.md       # Preserved DOM ID, runtime CSS & localStorage contract
+└── CLEANUP_LOG.md              # Audit log of dead legacy modules removed in Phase 1
 ```
 
 ---
 
-## API Overview
+## Environment Variables (`backend/.env`)
 
-| Method | Endpoint | Purpose |
+| Variable | Required | Description |
 | :--- | :--- | :--- |
-| `GET` | `/health`, `/api/health` | Cold-start wake-up and health check |
-| `GET` | `/api-status` | JSON API status metadata |
-| `POST` | `/api/auth/register` | Create user account (returns JWT) |
-| `POST` | `/api/auth/login` | Authenticate user (returns JWT) |
-| `POST` | `/api/auth/google` | Verify Google ID token & issue session JWT |
-| `GET` | `/api/auth/profile`, `/api/auth/me` | Fetch authenticated user profile & synced state |
-| `PUT` | `/api/auth/sync` | Sync vanity shelf, lifestyle logs, bound products, routine history |
-| `PUT` | `/api/auth/streak` | Update AM/PM completion streak |
-| `GET` | `/api/auth/export-data` | Download user clinical JSON archive |
-| `DELETE` | `/api/auth/account` | Permanently remove account and stored data |
-| `POST` | `/api/analysis`, `/api/analysis/routine` | Generate AI skincare regimen + run `enforceSafetySanitizer` |
-| `POST` | `/api/analysis/photo` | Multimodal Gemini facial photo analysis + Safety Gate |
+| `PORT` | Optional (`5000`) | HTTP port for the Express server |
+| `MONGO_URI` / `MONGODB_URI` | Required | MongoDB Atlas connection URI |
+| `JWT_SECRET` | Required | Signing secret for session JWT tokens |
+| `GROQ_API_KEY` | Recommended | Groq Cloud API key powering Llama 3.3 routines & insights (deterministic fallbacks activate when absent) |
+| `GOOGLE_CLIENT_ID` | Recommended | Google Identity Services OAuth Client ID |
+| `OPENROUTER_API_KEY` | Optional | Optional fallback vision model key for `/api/analysis/photo` |
+| `CORS_ORIGIN` | Optional | Comma-separated additional allowed frontend origins |
 
 ---
 
-## Getting Started
+## Local Development & Verification
 
-### 1. Prerequisites
-- Node.js `v18+`
-- MongoDB Atlas URI or local MongoDB instance
-- Google Gemini API Key (`GEMINI_API_KEY`)
-- *(Optional)* Google OAuth Client ID (`GOOGLE_CLIENT_ID`)
-
-### 2. Backend Setup
-```bash
-cd backend
-npm install
-cp .env.example .env
-```
-
-Configure `backend/.env`:
-```env
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/skincare_ai
-JWT_SECRET=replace_with_a_secure_random_secret
-GEMINI_API_KEY=your_google_gemini_api_key
-GOOGLE_CLIENT_ID=your_google_oauth_client_id
-```
-
-Start the backend server:
-```bash
-npm start
-```
-
-### 3. Run Safety Gate Verification
-Run the deterministic safety sanitizer suite without needing an external database or AI call:
-```bash
-node backend/verify-safety.js
-```
-All 4 deterministic assertions (`Pregnancy Teratogen Block`, `Allergy Filter Block`, `Combined Pregnancy + Multi-Allergy Filter`, and `Unfiltered Pass-Through`) exit with status `0` when passing.
-
-### 4. Frontend Access
-Serve `frontend/` over HTTP (e.g., VS Code Live Server or `npx serve frontend`) or open `frontend/index.html` while pointed to your running backend URL (`API_BASE_URL` in `frontend/script.js`).
+1. **Install backend dependencies:**
+   ```bash
+   cd backend
+   npm install
+   ```
+2. **Configure environment variables:**
+   Copy `backend/.env.example` to `backend/.env` and set `MONGO_URI`, `JWT_SECRET`, and `GROQ_API_KEY`.
+3. **Run the Safety Gate verification suite:**
+   ```bash
+   node backend/verify-safety.js
+   ```
+   Expected output: `4/4` clinical safety gate checks passing (`exit code 0`).
+4. **Start the server (serves both API and `frontend/` static PWA):**
+   ```bash
+   cd backend
+   npm start
+   ```
+   Open `http://localhost:5000`.
 
 ---
 
-## License
+## Keyboard Shortcuts
 
-This project is released under the terms specified in [LICENSE](LICENSE).
+| Shortcut | Action |
+| :--- | :--- |
+| `Ctrl + K` / `Cmd + K` | Open Command Palette (jump to any view, load demo data, scan INCI, export PDF) |
+| `?` | Open Keyboard Shortcuts Reference dialog |
+| `ArrowUp` / `ArrowDown` | Navigate filtered items in the Command Palette |
+| `ArrowLeft` / `ArrowRight` | Scrub Before/After divider handle in **Visual Skin Journey** |
+| `Esc` | Dismiss active modal, Command Palette, or Shortcuts dialog |
+
+---
+
+## Medical Disclaimer
+
+SkinCare AI Advisor is an educational and clinical decision-support prototype created for academic evaluation. Ingredient audits, UV exposure advisories, and generated skincare protocols do **not** constitute a medical diagnosis, prescription, or substitute for in-person care from a board-certified dermatologist or obstetrician.
