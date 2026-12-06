@@ -702,6 +702,9 @@ function selectTechPill(selectId, value, buttonEl) {
     } else {
         updateConsultationProgress();
     }
+    if (typeof updateOverviewTelemetry === "function") {
+        updateOverviewTelemetry();
+    }
 }
 window.selectTechPill = selectTechPill;
 window.selectCardOption = selectTechPill;
@@ -2845,6 +2848,17 @@ function updateAuthUI() {
         }
     }
 
+    const greetingEl = document.getElementById("topbarUserGreeting");
+    const savedName = localStorage.getItem("rememberedGoogleName");
+    if (greetingEl) {
+        if (token) {
+            const label = savedName || email || "Clinical Member";
+            greetingEl.textContent = `Good day, ${label}`;
+        } else {
+            greetingEl.textContent = "Good day • AI Dermatology Studio";
+        }
+    }
+
     if (!authBtn) return;
 
     if (token) {
@@ -4510,10 +4524,20 @@ window.addEventListener("DOMContentLoaded", () => {
     updateHeroTelemetryStatus();
     updateOverviewTelemetry();
 
-    // Wire Export Dermatologist Summary button
+    // Wire Export Dermatologist Summary button & Topbar Export CTA
     const exportBtn = document.getElementById("exportSummaryBtn");
     if (exportBtn) {
         exportBtn.addEventListener("click", exportDermatologistSummary);
+    }
+    const topbarExportBtn = document.getElementById("topbarExportBtn");
+    if (topbarExportBtn) {
+        topbarExportBtn.addEventListener("click", () => {
+            if (typeof exportDermatologistSummary === "function") {
+                exportDermatologistSummary();
+            } else {
+                window.print();
+            }
+        });
     }
 
     // Ensure generateBtn triggers handleAnalyze when clicked directly
@@ -4738,8 +4762,8 @@ function switchAppView(viewName) {
             child.classList.add('stagger-enter');
         });
 
-        // 2. Update .active state on all navigation buttons inside #appViewNav
-        const navBtns = document.querySelectorAll('#appViewNav button[data-target], .app-view-nav [data-target]');
+        // 2. Update .active state on all navigation buttons inside .rail-nav / #appViewNav
+        const navBtns = document.querySelectorAll('.rail-nav button[data-target], #appViewNav button[data-target], .app-view-nav [data-target]');
         navBtns.forEach(btn => {
             const btnTarget = btn.getAttribute('data-target')?.replace(/^view-/, '');
             if (btnTarget === baseName) {
@@ -4749,7 +4773,7 @@ function switchAppView(viewName) {
             }
         });
 
-        // 3. Refresh overview telemetry when returning to home
+        // 3. Refresh & animate overview diagnostics when returning to home
         if (baseName === 'home' && typeof updateOverviewTelemetry === 'function') {
             updateOverviewTelemetry();
         }
@@ -4966,138 +4990,217 @@ function loadSampleClinicalProfile() {
 window.loadSampleClinicalProfile = loadSampleClinicalProfile;
 
 // ==========================================================================
-// 2026 OVERVIEW BENTO TELEMETRY & CLINICAL RATIONALE ACCORDION
+// 2026 CLINICAL DASHBOARD DIAGNOSTICS, FACIAL HEATMAP & TELEMETRY
 // ==========================================================================
 
+const FACIAL_ZONE_DETAILS = {
+    forehead: {
+        label: "Forehead",
+        note: "Monitor barrier hydration and UV exposure along the upper forehead."
+    },
+    tzone: {
+        label: "T-Zone",
+        note: "Active sebum & pore congestion screening enabled."
+    },
+    cheeks: {
+        label: "Cheeks",
+        note: "Elevated erythema & lipid barrier sensitivity protection."
+    },
+    chin: {
+        label: "Chin & Jawline",
+        note: "Targeted hormonal blemish & post-inflammatory dark spot defense."
+    }
+};
+
+function selectFacialZone(zone) {
+    const cleanZone = String(zone || "tzone");
+    document.querySelectorAll("#facialHeatmapSvg .face-zone").forEach((el) => {
+        el.classList.toggle("active-zone", el.getAttribute("data-zone") === cleanZone);
+    });
+    const readout = document.getElementById("facialZoneReadout");
+    const info = FACIAL_ZONE_DETAILS[cleanZone] || FACIAL_ZONE_DETAILS.tzone;
+    if (readout) {
+        readout.innerHTML = `<strong>${escapeHtmlSafe(info.label)}:</strong> ${escapeHtmlSafe(info.note)}`;
+    }
+}
+window.selectFacialZone = selectFacialZone;
+
+function setSvgRingProgress(circleId, valueId, percent) {
+    const pct = Math.max(5, Math.min(99, Math.round(percent)));
+    const circle = document.getElementById(circleId);
+    const valEl = document.getElementById(valueId);
+    if (valEl) valEl.textContent = `${pct}%`;
+    if (circle) {
+        const circumference = 163.36; // 2 * PI * 26
+        const offset = circumference * (1 - pct / 100);
+        circle.style.strokeDasharray = `${circumference}`;
+        circle.style.strokeDashoffset = `${offset.toFixed(2)}`;
+    }
+}
+
+function setConcernBar(barId, valId, percent) {
+    const pct = Math.max(8, Math.min(95, Math.round(percent)));
+    const bar = document.getElementById(barId);
+    const val = document.getElementById(valId);
+    if (bar) bar.style.width = `${pct}%`;
+    if (val) val.textContent = `${pct}%`;
+}
+
 function updateOverviewTelemetry() {
-    // 1. Compute Barrier Readiness Score (0-100) from lifestyle sleep/stress, UV risk, and adherence
-    let readiness = 76;
+    // 1. Gather User State (lifestyle logs, UV climate, adherence, skinType, concern, safety)
+    const skinTypeRaw = document.getElementById("skinType")?.value || "combination";
+    const concernRaw = document.getElementById("primaryConcern")?.value || "dryness";
+    const skinLabel = skinTypeRaw.replace(/\b\w/g, c => c.toUpperCase());
+    const concernLabel = concernRaw.replace(/\b\w/g, c => c.toUpperCase());
+
+    let sleepBonus = 0;
+    let stressPenalty = 0;
+    let calmBonus = 0;
+    let rednessVal = 30;
+    let poresVal = 40;
+    let darkSpotsVal = 26;
+    let oilinessVal = 36;
+    let fineLinesVal = 22;
+
     try {
         const logs = (typeof getLifestyleLogs === "function") ? getLifestyleLogs() : {};
         const logKeys = Object.keys(logs).sort();
         const latestLog = logKeys.length > 0 ? logs[logKeys[logKeys.length - 1]] : null;
         if (latestLog) {
-            if (latestLog.sleep === "8+ hrs") readiness += 8;
-            else if (latestLog.sleep === "< 6 hrs") readiness -= 12;
+            if (latestLog.sleep === "8+ hrs") sleepBonus = 7;
+            else if (latestLog.sleep === "< 6 hrs") { sleepBonus = -10; fineLinesVal += 12; darkSpotsVal += 6; }
 
-            if (latestLog.stress === "Low") readiness += 6;
-            else if (latestLog.stress === "High") readiness -= 10;
+            if (latestLog.stress === "Low") stressPenalty = 0;
+            else if (latestLog.stress === "High") { stressPenalty = 10; rednessVal += 16; oilinessVal += 10; }
 
-            if (latestLog.skinFeel === "Calm") readiness += 6;
-            else if (latestLog.skinFeel === "Active Breakout" || latestLog.skinFeel === "Dry / Flaky") readiness -= 6;
+            if (latestLog.skinFeel === "Calm") calmBonus = 6;
+            else if (latestLog.skinFeel === "Active Breakout") { poresVal += 18; oilinessVal += 16; rednessVal += 14; }
+            else if (latestLog.skinFeel === "Dry / Flaky") { rednessVal += 10; fineLinesVal += 12; }
+            else if (latestLog.skinFeel === "Oily") { oilinessVal += 20; poresVal += 14; }
         }
     } catch (e) {}
 
+    // Skin Type & Concern Modifiers
+    if (skinTypeRaw === "dry") { oilinessVal -= 16; fineLinesVal += 10; }
+    else if (skinTypeRaw === "oily") { oilinessVal += 22; poresVal += 18; }
+    else if (skinTypeRaw === "sensitive") { rednessVal += 22; }
+    else if (skinTypeRaw === "combination") { oilinessVal += 10; poresVal += 10; }
+
+    if (concernRaw === "acne") { poresVal += 16; oilinessVal += 12; }
+    else if (concernRaw === "hyperpigmentation") { darkSpotsVal += 24; }
+    else if (concernRaw === "aging") { fineLinesVal += 22; }
+    else if (concernRaw === "redness") { rednessVal += 20; }
+    else if (concernRaw === "dryness") { fineLinesVal += 8; rednessVal += 6; }
+
+    let uvVal = 5;
+    let humidityVal = 45;
     if (currentClimateData && currentClimateData.uv !== undefined) {
-        const uv = Number(currentClimateData.uv);
-        if (uv >= 8) readiness -= 10;
-        else if (uv >= 6) readiness -= 5;
-        else if (uv < 3) readiness += 4;
+        uvVal = Number(currentClimateData.uv);
+        humidityVal = Number(currentClimateData.humidity ?? 45);
+        if (uvVal >= 6) { darkSpotsVal += 10; rednessVal += 8; }
     }
 
+    let adherenceBonus = 0;
+    let adherencePct = 0;
     try {
         const trackerData = JSON.parse(localStorage.getItem(TRACKER_STORAGE_KEY) || "{}");
-        if (trackerData.am) readiness += 4;
-        if (trackerData.pm) readiness += 4;
-        if (trackerData.streak >= 3) readiness += 4;
+        if (trackerData.am) { adherenceBonus += 4; adherencePct += 50; }
+        if (trackerData.pm) { adherenceBonus += 4; adherencePct += 50; }
+        if (trackerData.streak >= 3) adherenceBonus += 4;
     } catch (e) {}
 
-    readiness = Math.max(15, Math.min(99, Math.round(readiness)));
+    // Compute 5 Ring Metrics
+    const barrierScore = Math.max(25, Math.min(98, Math.round(78 + sleepBonus - stressPenalty + calmBonus + adherenceBonus - (humidityVal < 35 ? 6 : 0))));
+    const hydrationScore = Math.max(25, Math.min(98, Math.round(74 + sleepBonus + (humidityVal >= 40 ? 4 : -8) + (skinTypeRaw === "dry" ? -10 : 0) + adherenceBonus)));
+    const textureScore = Math.max(25, Math.min(98, Math.round(80 - (poresVal - 35) * 0.35 + adherenceBonus)));
+    const radianceScore = Math.max(25, Math.min(98, Math.round(76 + sleepBonus - (uvVal >= 7 ? 6 : 0) - (darkSpotsVal - 25) * 0.25 + adherenceBonus)));
+    const overallScore = Math.round((barrierScore + hydrationScore + textureScore + radianceScore) / 4);
 
-    const scoreEl = document.getElementById("bentoReadinessScore");
-    const ringEl = document.getElementById("bentoReadinessRing");
-    const readinessMeta = document.getElementById("bentoReadinessMeta");
-    if (scoreEl) scoreEl.textContent = String(readiness);
-    if (ringEl) {
-        const circumference = 125.66;
-        const offset = circumference * (1 - readiness / 100);
-        ringEl.style.strokeDasharray = `${circumference}`;
-        ringEl.style.strokeDashoffset = `${offset.toFixed(2)}`;
-        ringEl.style.stroke = readiness >= 75 ? "#059669" : (readiness >= 55 ? "#d97706" : "#e11d48");
-    }
-    if (readinessMeta) {
-        readinessMeta.textContent = readiness >= 80
-            ? "Optimal barrier resilience • Maintain actives"
-            : (readiness >= 60 ? "Moderate strain • Prioritize ceramides & SPF" : "Barrier sensitized • Simplify to soothing care");
-    }
+    // Animate 5 Circular SVG Rings
+    setSvgRingProgress("bentoReadinessRing", "ringScoreVal", overallScore);
+    setSvgRingProgress("ringTextureCircle", "ringTextureVal", textureScore);
+    setSvgRingProgress("ringHydrationCircle", "ringHydrationVal", hydrationScore);
+    setSvgRingProgress("ringBarrierCircle", "ringBarrierVal", barrierScore);
+    setSvgRingProgress("ringRadianceCircle", "ringRadianceVal", radianceScore);
 
-    // 2. Active Regimen Protocol Card
-    const skinEl = document.getElementById("bentoRegimenSkin");
-    const stepsEl = document.getElementById("bentoRegimenSteps");
-    const boundEl = document.getElementById("bentoRegimenBound");
-    const skinTypeVal = (document.getElementById("skinType")?.value || "combination").toUpperCase();
-    if (skinEl) skinEl.textContent = skinTypeVal;
-    if (stepsEl) {
+    // Update 3 KPI Cards
+    const kpiBarrier = document.getElementById("kpiBarrierHealth");
+    const kpiUV = document.getElementById("kpiUVExposure");
+    const kpiSync = document.getElementById("kpiRegimenSync");
+    if (kpiBarrier) kpiBarrier.textContent = `${barrierScore}%`;
+    if (kpiUV) kpiUV.textContent = currentClimateData ? `UV ${uvVal}` : "UV --";
+    const boundCount = Object.keys(getBoundProducts()).length;
+    if (kpiSync) {
         const amLen = lastGeneratedRoutine?.am?.length ?? 4;
         const pmLen = lastGeneratedRoutine?.pm?.length ?? 4;
-        stepsEl.textContent = `${amLen} AM / ${pmLen} PM`;
-    }
-    if (boundEl) {
-        const boundCount = Object.keys(getBoundProducts()).length;
-        boundEl.textContent = String(boundCount);
+        kpiSync.textContent = boundCount > 0 ? `${boundCount} Bound` : `${amLen + pmLen} Steps`;
     }
 
-    // 3. Live Exposome & UV Index Card
-    const cityEl = document.getElementById("bentoClimateCity");
-    const uvEl = document.getElementById("bentoClimateUV");
-    const humEl = document.getElementById("bentoClimateHumidity");
-    if (currentClimateData) {
-        if (cityEl) cityEl.textContent = String(currentClimateData.label || "LOCAL").toUpperCase();
-        if (uvEl) uvEl.textContent = String(currentClimateData.uv ?? "--");
-        if (humEl) humEl.textContent = `${currentClimateData.humidity ?? "--"}%`;
-    }
+    // Animate 5 Horizontal Concern Severity Bars
+    setConcernBar("barRedness", "valRedness", rednessVal);
+    setConcernBar("barPores", "valPores", poresVal);
+    setConcernBar("barDarkSpots", "valDarkSpots", darkSpotsVal);
+    setConcernBar("barOiliness", "valOiliness", oilinessVal);
+    setConcernBar("barFineLines", "valFineLines", fineLinesVal);
 
-    // 4. Clinical Safety Gate Card
-    const safetyTagEl = document.getElementById("bentoSafetyStatus");
-    const safetyDetailEl = document.getElementById("bentoSafetyDetail");
+    // Update AI DOCTOR Card Biome Pill & Facial Heatmap Zones
+    const biomePill = document.getElementById("doctorSkinBiomePill");
+    if (biomePill) {
+        biomePill.textContent = `${skinLabel} • ${concernLabel} Focus`;
+    }
+    const setZoneClass = (id, level) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove("zone-low", "zone-moderate", "zone-elevated");
+        el.classList.add(level);
+    };
+    setZoneClass("zone-forehead", oilinessVal > 50 || fineLinesVal > 35 ? "zone-elevated" : "zone-moderate");
+    setZoneClass("zone-tzone", poresVal > 50 || oilinessVal > 50 ? "zone-elevated" : "zone-moderate");
+    const cheekLevel = rednessVal > 45 ? "zone-elevated" : (skinTypeRaw === "dry" ? "zone-moderate" : "zone-low");
+    setZoneClass("zone-cheeks-l", cheekLevel);
+    setZoneClass("zone-cheeks-r", cheekLevel);
+    setZoneClass("zone-chin", concernRaw === "acne" ? "zone-elevated" : "zone-moderate");
+
+    // Update Topbar Live Pills
     const isPregSafe = !!document.getElementById("pregnancySafeToggle")?.checked;
     const allergies = Array.from(document.querySelectorAll(".allergy-chip.active")).map(el => el.dataset.allergy).filter(Boolean);
     const isProtected = isPregSafe || allergies.length > 0;
-    if (safetyTagEl) {
-        safetyTagEl.textContent = isProtected ? "PROTECTED" : "UNFILTERED";
-        safetyTagEl.classList.toggle("tag-protected", isProtected);
-    }
-    if (safetyDetailEl) {
-        if (isPregSafe && allergies.length > 0) {
-            safetyDetailEl.textContent = `Pregnancy Safe + ${allergies.length} allergen shield(s) active.`;
-        } else if (isPregSafe) {
-            safetyDetailEl.textContent = "Pregnancy Safe active: retinoids & BHA >2% blocked.";
+    const topbarSafety = document.getElementById("topbarSafetyPill");
+    if (topbarSafety) {
+        if (isPregSafe) {
+            topbarSafety.textContent = "🛡️ Pregnancy Safe: Active";
+            topbarSafety.classList.add("pill-protected");
         } else if (allergies.length > 0) {
-            safetyDetailEl.textContent = `Active exclusions: ${allergies.join(", ")}.`;
+            topbarSafety.textContent = `🛡️ ${allergies.length} Allergen Filter(s)`;
+            topbarSafety.classList.add("pill-protected");
         } else {
-            safetyDetailEl.textContent = "Configure pregnancy safety & allergen exclusions.";
+            topbarSafety.textContent = "🛡️ Safety: Standard";
+            topbarSafety.classList.remove("pill-protected");
         }
     }
-
-    // 5. Vanity Shelf & PAO Tracker Card
-    const vanityTotalEl = document.getElementById("bentoVanityTotal");
-    const vanityAlertsEl = document.getElementById("bentoVanityAlerts");
-    const vanityItems = (typeof getVanityItems === "function") ? getVanityItems() : [];
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    let alertCount = 0;
-    vanityItems.forEach(item => {
-        const opened = new Date(item.dateOpened);
-        if (!isNaN(opened.getTime())) {
-            const exp = new Date(opened);
-            exp.setMonth(exp.getMonth() + parseInt(item.paoMonths || item.pao || 6, 10));
-            const daysLeft = Math.ceil((exp - today) / 86400000);
-            if (daysLeft <= 14) alertCount++;
-        }
-    });
-    if (vanityTotalEl) vanityTotalEl.textContent = String(vanityItems.length);
-    if (vanityAlertsEl) {
-        vanityAlertsEl.textContent = String(alertCount);
-        const pillWrap = vanityAlertsEl.closest(".bento-alert-pill");
-        if (pillWrap) pillWrap.classList.toggle("has-alerts", alertCount > 0);
+    const topbarUV = document.getElementById("topbarUVPill");
+    if (topbarUV) {
+        topbarUV.textContent = currentClimateData ? `☀️ UV ${uvVal} • ${humidityVal}% RH` : "☀️ UV --";
     }
 
-    // 6. Ingredient Lab & Skin Journey Card
-    const labStatusEl = document.getElementById("bentoLabStatus");
-    if (labStatusEl) {
-        const activeA = document.getElementById("activeA")?.value || "retinol";
-        const activeB = document.getElementById("activeB")?.value || "aha_bha";
-        labStatusEl.textContent = `Active matrix (${activeA.replace(/_/g, " ")} + ${activeB.replace(/_/g, " ")}) • 30-day viewer ready.`;
+    // Update 3 Bottom AI Recommendations Cards
+    const recoHydrate = document.getElementById("recoHydrateMeta");
+    const recoTreat = document.getElementById("recoTreatMeta");
+    const recoProtect = document.getElementById("recoProtectMeta");
+    const amLen = lastGeneratedRoutine?.am?.length ?? 4;
+    const pmLen = lastGeneratedRoutine?.pm?.length ?? 4;
+    if (recoHydrate) {
+        recoHydrate.textContent = `${amLen} AM / ${pmLen} PM steps active • ${boundCount} owned product(s) bound.`;
+    }
+    if (recoTreat) {
+        recoTreat.textContent = isProtected
+            ? `Safety gate active (${isPregSafe ? "Pregnancy Safe" : allergies.join(", ")}).`
+            : `Targeted ${concernLabel.toLowerCase()} actives calibrated for ${skinLabel.toLowerCase()} skin.`;
+    }
+    if (recoProtect) {
+        recoProtect.textContent = currentClimateData
+            ? `Live UV ${uvVal} & ${humidityVal}% humidity (${currentClimateData.label || "GPS"}) synced.`
+            : "Live GPS UV & exposome barrier defense ready.";
     }
 }
 window.updateOverviewTelemetry = updateOverviewTelemetry;

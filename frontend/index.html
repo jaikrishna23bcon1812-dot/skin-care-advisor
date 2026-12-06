@@ -16,7 +16,7 @@
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="style.css?v=2026">
+    <link rel="stylesheet" href="style.css?v=clinical3">
 </head>
 
 <body class="light-mode">
@@ -169,228 +169,360 @@
         </div>
     </div>
 
-    <!-- Single Unified Glass Header -->
-    <header class="app-header">
-        <div class="header-container">
-            <a href="index.html" class="brand" aria-label="SkinCare AI Home" data-target="home">
-                <span class="brand-logo">
+    <!-- Clinical AI Dermatology Dashboard Shell -->
+    <div class="clinical-shell">
+        <!-- Slim Left Icon Rail (72px) -->
+        <aside class="icon-rail" id="appSidebar" aria-label="Workspace Navigation">
+            <div class="rail-top">
+                <a href="index.html" class="brand rail-brand" aria-label="SkinCare AI Home" title="SkinCare AI Overview" data-target="home">
                     <span class="brand-icon-mark" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
                             <path d="M8 14h2l1.5-3 2 5 1.5-2h1"></path>
                         </svg>
                     </span>
-                    <span>SkinCare AI</span>
-                </span>
-            </a>
-            <nav id="appViewNav" class="app-view-nav" aria-label="Primary Views">
-                <button type="button" class="view-nav-btn active" data-target="home">Overview</button>
-                <button type="button" class="view-nav-btn" data-target="consult">Consultation</button>
-                <button type="button" class="view-nav-btn" data-target="regimen">Regimen</button>
-                <button type="button" class="view-nav-btn" data-target="climate">Climate &amp; UV</button>
-                <button type="button" class="view-nav-btn" data-target="vanity">Vanity &amp; Logs</button>
-                <button type="button" class="view-nav-btn" data-target="lab">Ingredient Lab</button>
-                <button type="button" class="view-nav-btn" data-target="journey">Skin Journey</button>
+                </a>
+            </div>
+
+            <nav id="appViewNav" class="rail-nav" aria-label="Primary Views">
+                <button type="button" class="view-nav-btn active" data-target="home" title="Overview" aria-label="Overview">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9" rx="2"></rect>
+                        <rect x="14" y="3" width="7" height="5" rx="2"></rect>
+                        <rect x="14" y="12" width="7" height="9" rx="2"></rect>
+                        <rect x="3" y="16" width="7" height="5" rx="2"></rect>
+                    </svg>
+                </button>
+                <button type="button" class="view-nav-btn" data-target="consult" title="AI Consultation" aria-label="AI Consultation">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 3h6"></path>
+                        <path d="M10 3v6l-4 7a3 3 0 0 0 2.6 4.5h6.8A3 3 0 0 0 18 16l-4-7V3"></path>
+                        <path d="M8.5 14h7"></path>
+                    </svg>
+                </button>
+                <button type="button" class="view-nav-btn" data-target="regimen" title="Active Regimen" aria-label="Active Regimen">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                </button>
+                <button type="button" class="view-nav-btn" data-target="climate" title="Climate &amp; UV" aria-label="Climate &amp; UV">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2"></path>
+                        <path d="M12 20v2"></path>
+                        <path d="m4.93 4.93 1.41 1.41"></path>
+                        <path d="m17.66 17.66 1.41 1.41"></path>
+                        <path d="M2 12h2"></path>
+                        <path d="M20 12h2"></path>
+                        <path d="m6.34 17.66-1.41 1.41"></path>
+                        <path d="m19.07 4.93-1.41 1.41"></path>
+                    </svg>
+                </button>
+                <button type="button" class="view-nav-btn" data-target="vanity" title="Vanity &amp; Logs" aria-label="Vanity &amp; Logs">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2h12v6H6z"></path>
+                        <path d="M8 8v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8"></path>
+                        <path d="M10 13h4"></path>
+                    </svg>
+                </button>
+                <button type="button" class="view-nav-btn" data-target="lab" title="Ingredient Lab" aria-label="Ingredient Lab">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </button>
+                <button type="button" class="view-nav-btn" data-target="journey" title="Skin Journey" aria-label="Skin Journey">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                        <line x1="12" y1="3" x2="12" y2="21"></line>
+                        <polyline points="8 9 5 12 8 15"></polyline>
+                        <polyline points="16 9 19 12 16 15"></polyline>
+                    </svg>
+                </button>
             </nav>
-            <div class="header-actions">
-                <button type="button" id="themeToggle" class="theme-btn" onclick="toggleDarkMode()" aria-label="Toggle light or dark theme">
+
+            <div class="rail-footer">
+                <button type="button" id="loadDemoProfileBtn" class="rail-util-btn" onclick="loadSampleClinicalProfile()" title="Load Sample Clinical Profile" aria-label="Load Sample Clinical Profile">✨</button>
+                <button type="button" id="themeToggle" class="theme-btn rail-util-btn" onclick="toggleDarkMode()" title="Toggle light or dark theme" aria-label="Toggle light or dark theme">
                     <span id="themeIcon">🌙</span>
                 </button>
-                <button type="button" id="authModalBtn" class="auth-btn" onclick="openAuthModal()">Sign In</button>
-                <button type="button" id="openSettingsBtn" class="nav-icon-btn hidden" onclick="openSettingsModal()" title="Account &amp; Privacy Settings" aria-label="Account &amp; Privacy Settings">⚙️</button>
+                <button type="button" id="openSettingsBtn" class="nav-icon-btn rail-util-btn hidden" onclick="openSettingsModal()" title="Account &amp; Privacy Settings" aria-label="Account &amp; Privacy Settings">⚙️</button>
+                <button type="button" id="authModalBtn" class="auth-btn rail-auth-btn" onclick="openAuthModal()">Sign In</button>
             </div>
-        </div>
-    </header>
+        </aside>
 
-    <!-- Main Content Area -->
-    <main class="main-container">
-
-        <!-- View 1: Executive Telemetry Overview & Bento Command Center -->
-        <section id="view-home" class="app-view active-view">
-            <div class="hero-split-grid">
-                <!-- Left Column: Compact Executive Hero Bar -->
-                <div class="hero-left-col">
-                    <div class="hero-badge-pill">
-                        <span class="status-pulse-dot" aria-hidden="true"></span>
-                        <span>DERMATOLOGICAL AI ENGINE • LIVE TELEMETRY</span>
+        <!-- Main Workspace Canvas -->
+        <div class="workspace-wrap">
+            <!-- Clean Top Workspace Bar -->
+            <header class="workspace-topbar app-header">
+                <div class="topbar-left">
+                    <div class="topbar-greeting-pill">
+                        <span class="topbar-status-dot" aria-hidden="true"></span>
+                        <span id="topbarUserGreeting">Good day • AI Dermatology Studio</span>
                     </div>
-                    <h1 class="hero-title">Intelligent Skin Health, Grounded in Clinical Safety.</h1>
-                    <p class="hero-subtitle">
-                        Dermatologist-calibrated AM/PM protocols powered by live GPS exposome telemetry, contraindication safety gates, and active conflict guardrails.
-                    </p>
-                    <div class="hero-actions-row">
-                        <button type="button" class="hero-primary-btn" data-target="consult">
-                            Run Skin Diagnostic →
-                        </button>
-                        <button type="button" id="loadDemoProfileBtn" class="hero-secondary-btn demo-preset-btn" onclick="loadSampleClinicalProfile()">
-                            ✨ Load Demo Data
-                        </button>
+                    <div class="topbar-live-pills">
+                        <span id="topbarSafetyPill" class="topbar-meta-pill">🛡️ Safety: Standard</span>
+                        <span id="topbarUVPill" class="topbar-meta-pill mono-metric">☀️ UV --</span>
                     </div>
                 </div>
-
-                <!-- Right Column: Clinical System Overview Card -->
-                <div class="hero-preview-card" aria-label="Clinical System Overview">
-                    <div class="preview-card-header">
-                        <div class="preview-header-left">
-                            <span class="preview-eyebrow">SYSTEM TELEMETRY</span>
-                            <h2 class="preview-title">Clinical System Overview</h2>
-                        </div>
-                        <span class="preview-live-pill">LIVE</span>
-                    </div>
-                    <div class="telemetry-pillar-list">
-                        <div class="telemetry-pillar-row" data-target="climate">
-                            <div class="pillar-icon-wrap pillar-sky" aria-hidden="true">☀️</div>
-                            <div class="pillar-info">
-                                <span class="pillar-name">Exposome Telemetry</span>
-                                <span id="heroExposomeMeta" class="pillar-meta">Real-Time UV &amp; Humidity Sync</span>
-                            </div>
-                            <span id="heroExposomeStatus" class="pillar-status status-active mono-metric">Active</span>
-                        </div>
-                        <div class="telemetry-pillar-row" data-target="consult">
-                            <div class="pillar-icon-wrap pillar-emerald" aria-hidden="true">🛡️</div>
-                            <div class="pillar-info">
-                                <span class="pillar-name">Contraindication Gate</span>
-                                <span id="heroSafetyMeta" class="pillar-meta">Pregnancy &amp; Allergen Filtering</span>
-                            </div>
-                            <span id="heroSafetyStatus" class="pillar-status status-protected">Protected</span>
-                        </div>
-                        <div class="telemetry-pillar-row" data-target="lab">
-                            <div class="pillar-icon-wrap pillar-indigo" aria-hidden="true">⚡</div>
-                            <div class="pillar-info">
-                                <span class="pillar-name">Regimen Protocol</span>
-                                <span id="heroRegimenMeta" class="pillar-meta">AM/PM Active Conflict Guard</span>
-                            </div>
-                            <span id="heroRegimenStatus" class="pillar-status status-ready">Ready</span>
-                        </div>
-                    </div>
+                <div class="topbar-right">
+                    <button type="button" class="topbar-ghost-btn" data-target="consult">+ New Assessment</button>
+                    <button type="button" id="topbarExportBtn" class="topbar-primary-btn">Export Results</button>
                 </div>
-            </div>
+            </header>
 
-            <!-- Live 6-Card Interactive Bento Command Center -->
-            <div class="bento-nav-grid" id="bentoCommandGrid">
-                <!-- 1. Barrier Readiness Score -->
-                <div class="bento-nav-card selectable-tile" data-target="vanity">
-                    <div class="bento-card-top">
-                        <div class="bento-metric-header">
-                            <div class="bento-readiness-ring-wrap" aria-hidden="true">
-                                <svg class="bento-ring-svg" viewBox="0 0 48 48" width="48" height="48">
-                                    <circle class="bento-ring-bg" cx="24" cy="24" r="20" stroke-width="4" fill="none"></circle>
-                                    <circle class="bento-ring-fill" id="bentoReadinessRing" cx="24" cy="24" r="20" stroke-width="4" fill="none" stroke-dasharray="125.66" stroke-dashoffset="31.4" transform="rotate(-90 24 24)"></circle>
+            <!-- Main Content Area -->
+            <main class="main-container">
+
+                <!-- View 1: 2-Column Diagnostic Overview -->
+                <section id="view-home" class="app-view active-view">
+                    <div class="diagnostic-split-grid">
+                        <!-- Left Column: AI DOCTOR Diagnostic Card (Interactive Facial Zone Heatmap) -->
+                        <div class="ai-doctor-card">
+                            <div class="doctor-card-top">
+                                <span class="ai-doctor-badge">AI DOCTOR</span>
+                                <span id="doctorSkinBiomePill" class="biome-pill">Normal • Dryness Focus</span>
+                            </div>
+
+                            <div class="doctor-card-heading">
+                                <h2>Facial Zone Heatmap</h2>
+                                <p>Click any anatomical zone to inspect targeted barrier diagnostics.</p>
+                            </div>
+
+                            <div class="facial-heatmap-stage">
+                                <svg id="facialHeatmapSvg" class="facial-heatmap-svg" viewBox="0 0 240 270" role="img" aria-label="Interactive facial zone heatmap">
+                                    <defs>
+                                        <linearGradient id="faceBaseGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#FDE8D7" stop-opacity="0.72" />
+                                            <stop offset="100%" stop-color="#F6D1BA" stop-opacity="0.58" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Anatomical Head Contour -->
+                                    <path class="face-contour" d="M120 20 C68 20 44 64 46 122 C48 178 76 238 120 246 C164 238 192 178 194 122 C196 64 172 20 120 20 Z" fill="url(#faceBaseGrad)" stroke="rgba(99, 102, 241, 0.28)" stroke-width="2" />
+                                    <!-- Hairline / Eyebrow Guides -->
+                                    <path d="M74 96 Q90 88 106 95" fill="none" stroke="rgba(17, 24, 39, 0.25)" stroke-width="2.5" stroke-linecap="round" />
+                                    <path d="M134 95 Q150 88 166 96" fill="none" stroke="rgba(17, 24, 39, 0.25)" stroke-width="2.5" stroke-linecap="round" />
+                                    <ellipse cx="90" cy="112" rx="11" ry="5.5" fill="none" stroke="rgba(17, 24, 39, 0.22)" stroke-width="1.8" />
+                                    <ellipse cx="150" cy="112" rx="11" ry="5.5" fill="none" stroke="rgba(17, 24, 39, 0.22)" stroke-width="1.8" />
+                                    <path d="M102 198 Q120 207 138 198" fill="none" stroke="rgba(17, 24, 39, 0.24)" stroke-width="2" stroke-linecap="round" />
+
+                                    <!-- Clickable Heatmap Zones -->
+                                    <!-- Forehead Zone -->
+                                    <path id="zone-forehead" class="face-zone zone-moderate" data-zone="forehead" d="M72 48 Q120 32 168 48 Q174 74 164 82 Q120 76 76 82 Q66 74 72 48 Z" onclick="selectFacialZone('forehead')" />
+                                    <!-- T-Zone / Nose Bridge -->
+                                    <path id="zone-tzone" class="face-zone zone-elevated active-zone" data-zone="tzone" d="M110 86 L130 86 L134 156 Q120 165 106 156 Z" onclick="selectFacialZone('tzone')" />
+                                    <!-- Left & Right Cheeks -->
+                                    <ellipse id="zone-cheeks-l" class="face-zone zone-low" data-zone="cheeks" cx="78" cy="146" rx="22" ry="26" onclick="selectFacialZone('cheeks')" />
+                                    <ellipse id="zone-cheeks-r" class="face-zone zone-low" data-zone="cheeks" cx="162" cy="146" rx="22" ry="26" onclick="selectFacialZone('cheeks')" />
+                                    <!-- Chin & Jawline Zone -->
+                                    <path id="zone-chin" class="face-zone zone-moderate" data-zone="chin" d="M94 212 Q120 206 146 212 Q142 234 120 238 Q98 234 94 212 Z" onclick="selectFacialZone('chin')" />
                                 </svg>
-                                <span id="bentoReadinessScore" class="bento-ring-score mono-metric">75</span>
+                                <div id="facialZoneReadout" class="facial-zone-readout">
+                                    <strong>T-Zone:</strong> Active sebum &amp; pore congestion screening enabled.
+                                </div>
                             </div>
-                            <span class="bento-telemetry-tag">READINESS</span>
-                        </div>
-                        <div>
-                            <h3 class="bento-title">Barrier Readiness Score</h3>
-                            <p id="bentoReadinessMeta" class="bento-desc">Live composite of sleep, stress, UV index &amp; adherence.</p>
-                        </div>
-                    </div>
-                    <div class="bento-action-row">
-                        <span class="bento-link">Inspect Logs &amp; Shelf →</span>
-                    </div>
-                </div>
 
-                <!-- 2. Active Regimen Protocol -->
-                <div class="bento-nav-card selectable-tile" data-target="regimen">
-                    <div class="bento-card-top">
-                        <div class="bento-metric-header">
-                            <div class="bento-icon-badge tone-emerald">☀️</div>
-                            <span id="bentoRegimenSkin" class="bento-telemetry-tag">COMBINATION</span>
+                            <div class="severity-legend-wrap">
+                                <div class="severity-labels">
+                                    <span>Low</span>
+                                    <span>Moderate</span>
+                                    <span>High Concern</span>
+                                </div>
+                                <div class="severity-spectrum-bar"></div>
+                            </div>
+
+                            <button type="button" class="doctor-cta-btn" data-target="consult">
+                                Start Full AI Consultation →
+                            </button>
                         </div>
-                        <div>
-                            <h3 class="bento-title">Active Regimen Protocol</h3>
-                            <div class="bento-live-stats-row">
-                                <span class="bento-stat-pill"><span id="bentoRegimenSteps" class="mono-metric">4 AM / 4 PM</span> Steps</span>
-                                <span class="bento-stat-pill"><span id="bentoRegimenBound" class="mono-metric">0</span> Bound</span>
+
+                        <!-- Right Column: Stacked Clinical Telemetry Cards -->
+                        <div class="telemetry-stack">
+                            <!-- Card 1: Skin Overview (5 Circular SVG Progress Rings) -->
+                            <div class="telemetry-card skin-overview-card">
+                                <div class="telemetry-card-header">
+                                    <div>
+                                        <h2 class="telemetry-card-title">Skin Overview</h2>
+                                        <p class="telemetry-card-sub">Your skin health at a glance</p>
+                                    </div>
+                                    <span class="telemetry-chip mono-metric" id="overviewSyncStamp">LIVE SYNC</span>
+                                </div>
+
+                                <div class="skin-rings-row">
+                                    <div class="skin-ring-item">
+                                        <div class="ring-box">
+                                            <svg viewBox="0 0 64 64" width="64" height="64">
+                                                <circle class="ring-track" cx="32" cy="32" r="26" stroke-width="5.5" fill="none"></circle>
+                                                <circle class="ring-progress ring-emerald" id="bentoReadinessRing" cx="32" cy="32" r="26" stroke-width="5.5" fill="none" stroke-dasharray="163.36" stroke-dashoffset="35" transform="rotate(-90 32 32)"></circle>
+                                            </svg>
+                                            <span id="ringScoreVal" class="ring-value mono-metric">78%</span>
+                                        </div>
+                                        <span class="ring-label">Overall Score</span>
+                                    </div>
+                                    <div class="skin-ring-item">
+                                        <div class="ring-box">
+                                            <svg viewBox="0 0 64 64" width="64" height="64">
+                                                <circle class="ring-track" cx="32" cy="32" r="26" stroke-width="5.5" fill="none"></circle>
+                                                <circle class="ring-progress ring-blue" id="ringTextureCircle" cx="32" cy="32" r="26" stroke-width="5.5" fill="none" stroke-dasharray="163.36" stroke-dashoffset="42" transform="rotate(-90 32 32)"></circle>
+                                            </svg>
+                                            <span id="ringTextureVal" class="ring-value mono-metric">74%</span>
+                                        </div>
+                                        <span class="ring-label">Texture</span>
+                                    </div>
+                                    <div class="skin-ring-item">
+                                        <div class="ring-box">
+                                            <svg viewBox="0 0 64 64" width="64" height="64">
+                                                <circle class="ring-track" cx="32" cy="32" r="26" stroke-width="5.5" fill="none"></circle>
+                                                <circle class="ring-progress ring-amber" id="ringHydrationCircle" cx="32" cy="32" r="26" stroke-width="5.5" fill="none" stroke-dasharray="163.36" stroke-dashoffset="49" transform="rotate(-90 32 32)"></circle>
+                                            </svg>
+                                            <span id="ringHydrationVal" class="ring-value mono-metric">70%</span>
+                                        </div>
+                                        <span class="ring-label">Hydration</span>
+                                    </div>
+                                    <div class="skin-ring-item">
+                                        <div class="ring-box">
+                                            <svg viewBox="0 0 64 64" width="64" height="64">
+                                                <circle class="ring-track" cx="32" cy="32" r="26" stroke-width="5.5" fill="none"></circle>
+                                                <circle class="ring-progress ring-violet" id="ringBarrierCircle" cx="32" cy="32" r="26" stroke-width="5.5" fill="none" stroke-dasharray="163.36" stroke-dashoffset="31" transform="rotate(-90 32 32)"></circle>
+                                            </svg>
+                                            <span id="ringBarrierVal" class="ring-value mono-metric">81%</span>
+                                        </div>
+                                        <span class="ring-label">Barrier</span>
+                                    </div>
+                                    <div class="skin-ring-item">
+                                        <div class="ring-box">
+                                            <svg viewBox="0 0 64 64" width="64" height="64">
+                                                <circle class="ring-track" cx="32" cy="32" r="26" stroke-width="5.5" fill="none"></circle>
+                                                <circle class="ring-progress ring-rose" id="ringRadianceCircle" cx="32" cy="32" r="26" stroke-width="5.5" fill="none" stroke-dasharray="163.36" stroke-dashoffset="45" transform="rotate(-90 32 32)"></circle>
+                                            </svg>
+                                            <span id="ringRadianceVal" class="ring-value mono-metric">72%</span>
+                                        </div>
+                                        <span class="ring-label">Radiance</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Skin Concerns Breakdown -->
+                            <div class="telemetry-card skin-concerns-card">
+                                <div class="telemetry-card-header">
+                                    <div>
+                                        <h2 class="telemetry-card-title">Skin Concerns</h2>
+                                        <p class="telemetry-card-sub">Areas that need attention</p>
+                                    </div>
+                                    <button type="button" class="inline-text-link" data-target="lab">Open Lab →</button>
+                                </div>
+
+                                <div class="concerns-kpi-row">
+                                    <div class="concern-kpi-box">
+                                        <span class="kpi-label">Barrier Health</span>
+                                        <span id="kpiBarrierHealth" class="kpi-val mono-metric">81%</span>
+                                    </div>
+                                    <div class="concern-kpi-box">
+                                        <span class="kpi-label">UV Exposure</span>
+                                        <span id="kpiUVExposure" class="kpi-val mono-metric">UV 6.2</span>
+                                    </div>
+                                    <div class="concern-kpi-box">
+                                        <span class="kpi-label">Regimen Sync</span>
+                                        <span id="kpiRegimenSync" class="kpi-val mono-metric">100%</span>
+                                    </div>
+                                </div>
+
+                                <div class="concerns-split-body">
+                                    <div class="concern-bars-list">
+                                        <div class="concern-bar-row">
+                                            <div class="concern-bar-meta">
+                                                <span>Redness</span>
+                                                <span id="valRedness" class="mono-metric">34%</span>
+                                            </div>
+                                            <div class="concern-bar-track"><div id="barRedness" class="concern-bar-fill fill-rose" style="width: 34%;"></div></div>
+                                        </div>
+                                        <div class="concern-bar-row">
+                                            <div class="concern-bar-meta">
+                                                <span>Pores</span>
+                                                <span id="valPores" class="mono-metric">48%</span>
+                                            </div>
+                                            <div class="concern-bar-track"><div id="barPores" class="concern-bar-fill fill-indigo" style="width: 48%;"></div></div>
+                                        </div>
+                                        <div class="concern-bar-row">
+                                            <div class="concern-bar-meta">
+                                                <span>Dark Spots</span>
+                                                <span id="valDarkSpots" class="mono-metric">28%</span>
+                                            </div>
+                                            <div class="concern-bar-track"><div id="barDarkSpots" class="concern-bar-fill fill-amber" style="width: 28%;"></div></div>
+                                        </div>
+                                        <div class="concern-bar-row">
+                                            <div class="concern-bar-meta">
+                                                <span>Oiliness</span>
+                                                <span id="valOiliness" class="mono-metric">42%</span>
+                                            </div>
+                                            <div class="concern-bar-track"><div id="barOiliness" class="concern-bar-fill fill-blue" style="width: 42%;"></div></div>
+                                        </div>
+                                        <div class="concern-bar-row">
+                                            <div class="concern-bar-meta">
+                                                <span>Fine Lines</span>
+                                                <span id="valFineLines" class="mono-metric">22%</span>
+                                            </div>
+                                            <div class="concern-bar-track"><div id="barFineLines" class="concern-bar-fill fill-emerald" style="width: 22%;"></div></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="concern-zone-mini-card" title="Anatomical zone focus indicator">
+                                        <svg width="78" height="92" viewBox="0 0 78 92" fill="none" aria-hidden="true">
+                                            <path d="M39 6 C20 6 12 24 13 44 C14 66 25 84 39 87 C53 84 64 66 65 44 C66 24 58 6 39 6 Z" stroke="var(--accent-indigo)" stroke-width="1.8" fill="var(--accent-soft)" />
+                                            <circle cx="39" cy="24" r="5" fill="#F59E0B" opacity="0.85" />
+                                            <circle cx="26" cy="50" r="6" fill="#10B981" opacity="0.8" />
+                                            <circle cx="52" cy="50" r="6" fill="#10B981" opacity="0.8" />
+                                            <circle cx="39" cy="44" r="5" fill="#6366F1" opacity="0.85" />
+                                            <circle cx="39" cy="74" r="4.5" fill="#F43F5E" opacity="0.8" />
+                                        </svg>
+                                        <span class="mini-zone-caption">5 Zones Mapped</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="bento-action-row">
-                        <span class="bento-link">Open Regimen →</span>
-                    </div>
-                </div>
 
-                <!-- 3. Live Exposome & UV Index -->
-                <div class="bento-nav-card selectable-tile" data-target="climate">
-                    <div class="bento-card-top">
-                        <div class="bento-metric-header">
-                            <div class="bento-icon-badge tone-sky">⛅</div>
-                            <span id="bentoClimateCity" class="bento-telemetry-tag">SYNCING</span>
+                    <!-- Bottom Row: AI Recommendations -->
+                    <div class="ai-reco-section">
+                        <div class="reco-section-header">
+                            <div>
+                                <h2 class="telemetry-card-title">AI Recommendations</h2>
+                                <p class="telemetry-card-sub">Personalized for your skin</p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="bento-title">Live Exposome &amp; UV</h3>
-                            <div class="bento-live-stats-row">
-                                <span class="bento-stat-pill">UV <span id="bentoClimateUV" class="mono-metric">--</span></span>
-                                <span class="bento-stat-pill"><span id="bentoClimateHumidity" class="mono-metric">--%</span> RH</span>
+                        <div class="reco-strip-grid">
+                            <div class="reco-card" data-target="regimen">
+                                <div class="reco-icon-badge tone-emerald">💧</div>
+                                <div class="reco-body">
+                                    <h3>Hydrate &amp; Barrier</h3>
+                                    <p id="recoHydrateMeta">Ceramide &amp; peptide protocol • 4 AM / 4 PM steps active.</p>
+                                </div>
+                                <span class="reco-arrow">Open Regimen →</span>
+                            </div>
+                            <div class="reco-card" data-target="consult">
+                                <div class="reco-icon-badge tone-indigo">🧪</div>
+                                <div class="reco-body">
+                                    <h3>Exfoliate &amp; Treat</h3>
+                                    <p id="recoTreatMeta">Safety-screened clinical actives • Zero contraindications.</p>
+                                </div>
+                                <span class="reco-arrow">AI Consultation →</span>
+                            </div>
+                            <div class="reco-card" data-target="climate">
+                                <div class="reco-icon-badge tone-amber">☀️</div>
+                                <div class="reco-body">
+                                    <h3>Protect &amp; Brighten</h3>
+                                    <p id="recoProtectMeta">Live UV &amp; exposome adaptation • Broad-spectrum SPF 50.</p>
+                                </div>
+                                <span class="reco-arrow">Climate &amp; UV →</span>
                             </div>
                         </div>
                     </div>
-                    <div class="bento-action-row">
-                        <span class="bento-link">Inspect Climate →</span>
-                    </div>
-                </div>
-
-                <!-- 4. Clinical Safety Gate -->
-                <div class="bento-nav-card selectable-tile" data-target="consult">
-                    <div class="bento-card-top">
-                        <div class="bento-metric-header">
-                            <div class="bento-icon-badge tone-navy">🛡️</div>
-                            <span id="bentoSafetyStatus" class="bento-telemetry-tag">UNFILTERED</span>
-                        </div>
-                        <div>
-                            <h3 class="bento-title">Clinical Safety Gate</h3>
-                            <p id="bentoSafetyDetail" class="bento-desc">Configure pregnancy safety &amp; allergen exclusions.</p>
-                        </div>
-                    </div>
-                    <div class="bento-action-row">
-                        <span class="bento-link">Open Diagnostic →</span>
-                    </div>
-                </div>
-
-                <!-- 5. Vanity Shelf & PAO Tracker -->
-                <div class="bento-nav-card selectable-tile" data-target="vanity">
-                    <div class="bento-card-top">
-                        <div class="bento-metric-header">
-                            <div class="bento-icon-badge tone-amber">🧴</div>
-                            <span class="bento-telemetry-tag">PAO MONITOR</span>
-                        </div>
-                        <div>
-                            <h3 class="bento-title">Vanity Shelf &amp; PAO</h3>
-                            <div class="bento-live-stats-row">
-                                <span class="bento-stat-pill"><span id="bentoVanityTotal" class="mono-metric">0</span> Bottles</span>
-                                <span class="bento-stat-pill bento-alert-pill"><span id="bentoVanityAlerts" class="mono-metric">0</span> Alerts</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="bento-action-row">
-                        <span class="bento-link">Manage Shelf →</span>
-                    </div>
-                </div>
-
-                <!-- 6. Ingredient Lab & Skin Journey -->
-                <div class="bento-nav-card selectable-tile" data-target="lab">
-                    <div class="bento-card-top">
-                        <div class="bento-metric-header">
-                            <div class="bento-icon-badge tone-violet">⚡</div>
-                            <button type="button" class="bento-journey-pill" data-target="journey" onclick="event.stopPropagation(); switchAppView('journey');">Skin Journey ↗</button>
-                        </div>
-                        <div>
-                            <h3 class="bento-title">Ingredient Lab &amp; Journey</h3>
-                            <p id="bentoLabStatus" class="bento-desc">Conflict matrix ready • 30-day visual slider active.</p>
-                        </div>
-                    </div>
-                    <div class="bento-action-row">
-                        <span class="bento-link">Launch Lab →</span>
-                    </div>
-                </div>
-            </div>
-        </section>
+                </section>
 
         <!-- View 2: AI Consultation -->
         <section id="view-consult" class="app-view">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
                 <div class="subview-heading-group">
                     <h2 class="subview-title">AI Skin Consultation</h2>
                     <p class="subview-subtitle">Select your skin biome, primary concerns, and clinical safety filters.</p>
@@ -641,7 +773,7 @@
         <!-- View 3: Active Regimen & Adherence Tracker -->
         <section id="view-regimen" class="app-view">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
                 <div class="subview-heading-group">
                     <h2 class="subview-title">Active Regimen &amp; Adherence</h2>
                     <p class="subview-subtitle">Your clinical morning/evening routine protocol and daily streak metrics.</p>
@@ -807,7 +939,7 @@
         <!-- View 4: Climate & UV Environmental Shield -->
         <section id="view-climate" class="app-view">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
                 <div class="subview-heading-group">
                     <h2 class="subview-title">Climate &amp; UV Exposome Shield</h2>
                     <p class="subview-subtitle">Real-time GPS UV radiation, ambient humidity telemetry, and barrier alerts.</p>
@@ -859,7 +991,7 @@
         <!-- View 5: My Vanity Shelf & Lifestyle Logger -->
         <section id="view-vanity" class="app-view">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
                 <div class="subview-heading-group">
                     <h2 class="subview-title">My Vanity &amp; Lifestyle Logs</h2>
                     <p class="subview-subtitle">Track Period After Opening (PAO) shelf life and correlate daily flare-up triggers.</p>
@@ -1022,7 +1154,7 @@
         <!-- View 6: Active Ingredient Conflict & Interaction Checker + Pore Scanner -->
         <section id="view-lab" class="app-view">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
                 <div class="subview-heading-group">
                     <h2 class="subview-title">Ingredient Lab &amp; Compatibility</h2>
                     <p class="subview-subtitle">Screen active chemical interactions and audit cosmetic decks for pore-clogging comedogens.</p>
@@ -1143,7 +1275,7 @@
         <!-- View 7: Interactive Visual Skin Journey -->
         <section id="view-journey" class="app-view">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
                 <div class="subview-heading-group">
                     <h2 class="subview-title">Visual Skin Journey</h2>
                     <p class="subview-subtitle">Interactive Day 1 vs. Day 30 split comparison to measure clinical barrier improvement.</p>
@@ -1229,9 +1361,11 @@
             <p>&copy; 2026 SkinCare AI. Simple, intuitive skincare formulated for barrier health.</p>
         </div>
     </footer>
+        </div> <!-- End .workspace-wrap -->
+    </div> <!-- End .clinical-shell -->
 
     <!-- Scripts -->
-    <script src="script.js?v=2026"></script>
+    <script src="script.js?v=clinical3"></script>
 </body>
 
 </html>
