@@ -17,33 +17,43 @@
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="style.css?v=clinical5">
+    <link rel="stylesheet" href="style.css?v=clinical8">
 </head>
 
 <body class="light-mode">
     <canvas id="organicWebglCanvas" aria-hidden="true" hidden></canvas>
 
     <!-- Cold Start Server Awakening Modal -->
-    <div id="coldStartModal" class="modal-overlay hidden">
-        <div class="modal-card">
-            <div class="spinner"></div>
-            <h3>Connecting to Cloud Services</h3>
+    <div id="coldStartModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="coldStartTitle">
+        <div class="modal-card coldstart-modal-card">
+            <div class="spinner" aria-hidden="true"></div>
+            <h3 id="coldStartTitle">Connecting to Cloud Services</h3>
             <p id="coldStartStatus">Starting server instance. This may take a moment...</p>
-            <div class="progress-track">
+            <div class="progress-track" aria-hidden="true">
                 <div id="coldStartProgress" class="progress-fill"></div>
             </div>
-            <div class="timer-display">Elapsed: <span id="coldStartTimer">0</span>s</div>
+            <div class="timer-display mono-metric">Elapsed: <span id="coldStartTimer">0</span>s</div>
         </div>
     </div>
 
     <!-- Auth Modal (Sign In & Register) -->
     <div id="authModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
         <div class="auth-modal-card modal-card">
-            <button type="button" class="auth-modal-close modal-close" onclick="closeAuthModal()" aria-label="Close modal">&times;</button>
+            <button type="button" class="auth-modal-close modal-close" onclick="closeAuthModal()" aria-label="Close sign in dialog">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
             <div class="auth-modal-header">
-                <div class="auth-modal-icon">✨</div>
+                <div class="auth-modal-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                </div>
                 <h3 id="authModalTitle">Welcome to SkinCare AI</h3>
-                <p id="authModalSubtitle">Sign in to save your personal routine &amp; sync your daily streak</p>
+                <p id="authModalSubtitle">Sign in to synchronize your regimen, vanity shelf, and daily streak</p>
             </div>
             <div id="authErrorMsg" class="auth-error-msg hidden" role="alert"></div>
             <form id="authForm" onsubmit="handleAuthSubmit(event)">
@@ -53,7 +63,7 @@
                 </div>
                 <div class="auth-form-group">
                     <label for="authPassword">Password</label>
-                    <input type="password" id="authPassword" name="password" placeholder="••••••••" required autocomplete="current-password" minlength="6" />
+                    <input type="password" id="authPassword" name="password" placeholder="Minimum 6 characters" required autocomplete="current-password" minlength="6" />
                 </div>
                 <button type="submit" id="authSubmitBtn" class="primary-btn auth-submit-btn">Sign In</button>
             </form>
@@ -71,19 +81,35 @@
     <!-- Settings Modal (User Profile & GDPR Privacy Management) -->
     <div id="settingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
         <div class="settings-modal-card modal-card">
-            <button type="button" class="settings-modal-close modal-close" onclick="closeSettingsModal()" aria-label="Close settings modal">&times;</button>
+            <button type="button" class="settings-modal-close modal-close" onclick="closeSettingsModal()" aria-label="Close settings dialog">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
             <div class="settings-modal-header">
-                <div class="settings-modal-icon">⚙️</div>
+                <div class="settings-modal-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </div>
                 <div>
                     <h3 id="settingsModalTitle">Account &amp; Privacy Settings</h3>
-                    <p class="settings-modal-subtitle">Manage your profile, cloud sync, and GDPR data portability</p>
+                    <p class="settings-modal-subtitle">Manage your clinical profile, cloud synchronization, and GDPR data portability</p>
                 </div>
             </div>
 
             <div class="settings-modal-body">
                 <!-- Section A: Account Overview -->
                 <div class="settings-section settings-overview-section">
-                    <h4 class="settings-section-title"><span class="section-icon">👤</span> Account Overview</h4>
+                    <h4 class="settings-section-title">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>Account Overview</span>
+                    </h4>
                     <div class="settings-user-card">
                         <div class="user-avatar-badge" id="settingsUserAvatar">U</div>
                         <div class="user-info-text">
@@ -97,29 +123,35 @@
                             </div>
                             <div class="user-info-row">
                                 <span class="info-label">Member Since:</span>
-                                <span id="settingsMemberSince" class="info-value">Today</span>
+                                <span id="settingsMemberSince" class="info-value mono-metric">Today</span>
                             </div>
                         </div>
                         <div class="settings-badges">
-                            <span class="badge-gdpr">🛡️ GDPR Compliant</span>
-                            <span class="badge-sync" id="settingsSyncBadge">☁️ Cloud Active</span>
+                            <span class="badge-gdpr">GDPR Compliant</span>
+                            <span class="badge-sync" id="settingsSyncBadge">Cloud Active</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Section B: Change Password -->
                 <div class="settings-section">
-                    <h4 class="settings-section-title"><span class="section-icon">🔑</span> Security &amp; Password</h4>
+                    <h4 class="settings-section-title">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Security &amp; Password</span>
+                    </h4>
                     <form id="changePasswordForm" onsubmit="handleChangePassword(event)" class="settings-form">
                         <div id="changePasswordMsg" class="settings-alert hidden" role="alert"></div>
                         <div class="form-row">
                             <div class="settings-form-group">
                                 <label for="currentPasswordInput">Current Password</label>
-                                <input type="password" id="currentPasswordInput" name="currentPassword" placeholder="••••••••" required autocomplete="current-password" />
+                                <input type="password" id="currentPasswordInput" name="currentPassword" placeholder="Current password" required autocomplete="current-password" />
                             </div>
                             <div class="settings-form-group">
                                 <label for="newPasswordInput">New Password (min 6 chars)</label>
-                                <input type="password" id="newPasswordInput" name="newPassword" placeholder="••••••••" required minlength="6" autocomplete="new-password" />
+                                <input type="password" id="newPasswordInput" name="newPassword" placeholder="New password" required minlength="6" autocomplete="new-password" />
                             </div>
                         </div>
                         <button type="submit" id="changePasswordBtn" class="action-btn primary-action-btn">Update Password</button>
@@ -128,27 +160,46 @@
 
                 <!-- Section C: Clinical Data Export (GDPR) -->
                 <div class="settings-section">
-                    <h4 class="settings-section-title"><span class="section-icon">📥</span> Clinical Data Export (GDPR)</h4>
+                    <h4 class="settings-section-title">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Clinical Data Export (GDPR)</span>
+                    </h4>
                     <div class="export-data-card">
                         <p class="export-desc">
-                            Download a full copy of your skin profile, vanity items, streak adherence, and lifestyle logs in JSON format.
+                            Download a complete JSON archive of your skin profile, vanity items, adherence streak, and lifestyle logs.
                         </p>
                         <button type="button" id="downloadDataBtn" class="action-btn export-btn" onclick="handleExportData()">
-                            <span>📥</span> Download My Clinical Data
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Download My Clinical Data</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Section D: Privacy & Danger Zone -->
                 <div class="settings-section settings-danger-zone">
-                    <h4 class="settings-section-title danger-title"><span class="section-icon">⚠️</span> Privacy &amp; Danger Zone</h4>
-                    <p class="danger-desc">Actions in this section permanently remove data from both cloud storage and local memory.</p>
-                    
+                    <h4 class="settings-section-title danger-title">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                        <span>Privacy &amp; Danger Zone</span>
+                    </h4>
+                    <p class="danger-desc">Actions below permanently erase records from cloud storage and local browser memory.</p>
+
                     <div class="danger-actions-grid">
                         <div class="danger-action-card">
                             <div class="danger-action-info">
                                 <strong>Wipe Progress Photos</strong>
-                                <span>Permanently removes Day 1 / Day 30 photos from cloud and local storage without deleting your account.</span>
+                                <span>Deletes Day 1 / Day 30 comparison photos from cloud and device storage while keeping your account.</span>
                             </div>
                             <button type="button" id="wipePhotosBtn" class="btn-danger outline-danger-btn" onclick="handleWipeProgressPhotos()">
                                 Wipe Progress Photos
@@ -158,7 +209,7 @@
                         <div class="danger-action-card">
                             <div class="danger-action-info">
                                 <strong>Permanently Delete Account</strong>
-                                <span>Erases your entire account, clinical analysis records, vanity shelf, and adherence history. This action cannot be reversed.</span>
+                                <span>Erases your account, regimen snapshots, vanity inventory, and adherence records permanently.</span>
                             </div>
                             <button type="button" id="deleteAccountBtn" class="btn-danger full-danger-btn" onclick="handleDeleteAccount()">
                                 Permanently Delete Account
@@ -591,303 +642,406 @@
                     </section>
                 </section>
 
-        <!-- View 2: AI Consultation -->
-        <section id="view-consult" class="app-view">
+        <!-- View 2: AI Consultation (#view-consult) -->
+        <section id="view-consult" class="app-view" aria-labelledby="consultViewTitle">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Back to Skin Overview</span>
+                </button>
                 <div class="subview-heading-group">
-                    <h2 class="subview-title">AI Skin Consultation</h2>
-                    <p class="subview-subtitle">Select your skin biome, primary concerns, and clinical safety filters.</p>
+                    <h1 id="consultViewTitle" class="subview-title">AI Skin Consultation</h1>
+                    <p class="subview-subtitle">Configure your skin biome, primary dermatological focus, and contraindication filters.</p>
                 </div>
             </div>
-            <section id="advisor" class="consultation-section">
-            <div class="consultation-card card">
-                <!-- 1. Sticky / Fluid Consultation Progress Tracker -->
-                <div class="consultation-tracker-sticky" id="consultationTracker">
-                    <div class="tracker-status-bar">
-                        <div class="tracker-step-title">
-                            <span class="tracker-step-icon">🔬</span>
-                            <span class="tracker-title-text" id="consultationStepLabel">Step 1 of 3: Skin Biome</span>
-                        </div>
-                        <span class="tracker-progress-percentage" id="consultationProgressPct">33%</span>
-                    </div>
-                    <div class="tracker-bar-track">
-                        <div class="tracker-bar-fill" id="consultationProgressBar" style="width: 33%;"></div>
-                    </div>
-                    <div class="tracker-breadcrumbs-row">
-                        <span class="breadcrumb-item active" id="crumbStep1">1. Skin Biome</span>
-                        <span class="breadcrumb-arrow">›</span>
-                        <span class="breadcrumb-item" id="crumbStep2">2. Target Concerns</span>
-                        <span class="breadcrumb-arrow">›</span>
-                        <span class="breadcrumb-item" id="crumbStep3">3. Personalized Regimen</span>
-                    </div>
-                </div>
 
-                <div class="consultation-intro">
-                    <span class="pill-badge">Personalized Advisor</span>
-                    <h1>Find Your Ideal Skincare Routine</h1>
-                    <p class="section-desc">Answer two simple questions to receive a tailored morning and evening routine designed for your skin.</p>
-                </div>
-
-                <form id="skinForm" onsubmit="handleAnalyze(event)">
-                    <!-- Hidden backing select elements for 100% JS and backend API compatibility -->
-                    <div class="visually-hidden" aria-hidden="true">
-                        <label for="skinType">Skin Type Select</label>
-                        <select id="skinType" required>
-                            <option value="dry">Dry</option>
-                            <option value="normal" selected>Normal</option>
-                            <option value="oily">Oily</option>
-                            <option value="sensitive">Sensitive</option>
-                            <option value="combination">Combination</option>
-                        </select>
-                        <label for="primaryConcern">Primary Concern Select</label>
-                        <select id="primaryConcern" required>
-                            <option value="acne">Acne &amp; Blemishes</option>
-                            <option value="dryness" selected>Dryness &amp; Flaking</option>
-                            <option value="hyperpigmentation">Dark Spots / Glow</option>
-                            <option value="aging">Anti-Aging</option>
-                            <option value="redness">Redness / Calm</option>
-                        </select>
-                    </div>
-
-                    <!-- Step 1: Skin Type Grid -->
-                    <div class="consultation-step">
-                        <div class="step-title-row">
-                            <span class="step-badge-circle">1</span>
-                            <h2 class="step-heading">What's your skin type?</h2>
-                        </div>
-                        <div class="skin-cards-grid tech-pill-group" data-target="skinType">
-                            <!-- Dry Card -->
-                            <button type="button" class="skin-card selectable-tile tech-pill" data-value="dry" onclick="selectCardOption('skinType', 'dry', this)">
-                                <div class="card-check-icon" aria-hidden="true">
-                                    <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"></polyline>
+            <section id="advisor" class="consultation-section" aria-label="Consultation Intake">
+                <div class="consultation-card card">
+                    <!-- Multi-Step Consultation Progress Tracker -->
+                    <div class="consultation-tracker-sticky" id="consultationTracker">
+                        <div class="tracker-status-bar">
+                            <div class="tracker-step-title">
+                                <span class="tracker-step-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M9 3h6"></path>
+                                        <path d="M10 3v6l-4.2 7.4A2.8 2.8 0 0 0 8.2 20.5h7.6a2.8 2.8 0 0 0 2.4-4.1L14 9V3"></path>
+                                        <path d="M8.5 14.5h7"></path>
                                     </svg>
-                                </div>
-                                <div class="card-icon">💧</div>
-                                <div class="card-info">
-                                    <span class="card-title">Dry</span>
-                                    <span class="card-caption">Tight or flaky</span>
-                                </div>
-                            </button>
-
-                            <!-- Normal Card (Default active) -->
-                            <button type="button" class="skin-card selectable-tile tech-pill active" data-value="normal" onclick="selectCardOption('skinType', 'normal', this)">
-                                <div class="card-check-icon" aria-hidden="true">
-                                    <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                    </svg>
-                                </div>
-                                <div class="card-icon">🌿</div>
-                                <div class="card-info">
-                                    <span class="card-title">Normal</span>
-                                    <span class="card-caption">Balanced moisture</span>
-                                </div>
-                            </button>
-
-                            <!-- Oily Card -->
-                            <button type="button" class="skin-card selectable-tile tech-pill" data-value="oily" onclick="selectCardOption('skinType', 'oily', this)">
-                                <div class="card-check-icon" aria-hidden="true">
-                                    <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                    </svg>
-                                </div>
-                                <div class="card-icon">✨</div>
-                                <div class="card-info">
-                                    <span class="card-title">Oily</span>
-                                    <span class="card-caption">Shine or excess sebum</span>
-                                </div>
-                            </button>
-
-                            <!-- Sensitive Card -->
-                            <button type="button" class="skin-card selectable-tile tech-pill" data-value="sensitive" onclick="selectCardOption('skinType', 'sensitive', this)">
-                                <div class="card-check-icon" aria-hidden="true">
-                                    <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                    </svg>
-                                </div>
-                                <div class="card-icon">🛡️</div>
-                                <div class="card-info">
-                                    <span class="card-title">Sensitive</span>
-                                    <span class="card-caption">Easily irritated or flushed</span>
-                                </div>
-                            </button>
-
-                            <!-- Combination Card -->
-                            <button type="button" class="skin-card selectable-tile tech-pill" data-value="combination" onclick="selectCardOption('skinType', 'combination', this)">
-                                <div class="card-check-icon" aria-hidden="true">
-                                    <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                    </svg>
-                                </div>
-                                <div class="card-icon">⚖️</div>
-                                <div class="card-info">
-                                    <span class="card-title">Combination</span>
-                                    <span class="card-caption">Oily T-zone, dry cheeks</span>
-                                </div>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Step 2: Primary Focus / Concern Pills -->
-                    <div class="consultation-step">
-                        <div class="step-title-row">
-                            <span class="step-badge-circle">2</span>
-                            <h2 class="step-heading">What would you like to focus on?</h2>
-                        </div>
-                        <div class="concern-pills-wrap tech-pill-group" data-target="primaryConcern">
-                            <button type="button" class="concern-pill selectable-tile tech-pill concern-chip chip-btn" data-value="acne" onclick="selectCardOption('primaryConcern', 'acne', this)">
-                                Acne &amp; Blemishes
-                            </button>
-                            <button type="button" class="concern-pill selectable-tile tech-pill concern-chip chip-btn active" data-value="dryness" onclick="selectCardOption('primaryConcern', 'dryness', this)">
-                                Dryness &amp; Flaking
-                            </button>
-                            <button type="button" class="concern-pill selectable-tile tech-pill concern-chip chip-btn" data-value="hyperpigmentation" onclick="selectCardOption('primaryConcern', 'hyperpigmentation', this)">
-                                Dark Spots / Glow
-                            </button>
-                            <button type="button" class="concern-pill selectable-tile tech-pill concern-chip chip-btn" data-value="aging" onclick="selectCardOption('primaryConcern', 'aging', this)">
-                                Anti-Aging
-                            </button>
-                            <button type="button" class="concern-pill selectable-tile tech-pill concern-chip chip-btn" data-value="redness" onclick="selectCardOption('primaryConcern', 'redness', this)">
-                                Redness / Calm
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Safety Gate Block -->
-                    <div id="safetyGateBox" class="safety-gate-box">
-                        <div class="safety-gate-header">
-                            <span class="safety-gate-title">🛡️ Clinical Safety &amp; Contraindications (Optional)</span>
-                        </div>
-                        <div class="safety-gate-controls">
-                            <label class="safety-toggle-pill" for="pregnancySafeToggle">
-                                <input type="checkbox" id="pregnancySafeToggle"> 🤰 Pregnant / Nursing Safe
-                            </label>
-                            <div class="allergy-chips-wrap">
-                                <button type="button" class="allergy-chip chip-btn selectable-tile" data-allergy="salicylates">Salicylates / Aspirin (No BHA)</button>
-                                <button type="button" class="allergy-chip chip-btn selectable-tile" data-allergy="fragrance">Fragrance &amp; Essential Oils</button>
-                                <button type="button" class="allergy-chip chip-btn selectable-tile" data-allergy="nuts">Nuts / Almonds (No Mandelic)</button>
-                                <button type="button" class="allergy-chip chip-btn selectable-tile" data-allergy="rosacea">High Sensitivity / Rosacea</button>
+                                </span>
+                                <span class="tracker-title-text" id="consultationStepLabel">Step 1 of 3: Skin Biome</span>
                             </div>
+                            <span class="tracker-progress-percentage mono-metric" id="consultationProgressPct">33%</span>
+                        </div>
+                        <div class="tracker-bar-track" aria-hidden="true">
+                            <div class="tracker-bar-fill" id="consultationProgressBar" style="width: 33%;"></div>
+                        </div>
+                        <div class="tracker-breadcrumbs-row">
+                            <span class="breadcrumb-item active" id="crumbStep1">1. Skin Biome</span>
+                            <span class="breadcrumb-arrow" aria-hidden="true">/</span>
+                            <span class="breadcrumb-item" id="crumbStep2">2. Target Concerns</span>
+                            <span class="breadcrumb-arrow" aria-hidden="true">/</span>
+                            <span class="breadcrumb-item" id="crumbStep3">3. Personalized Regimen</span>
                         </div>
                     </div>
 
-                    <!-- Actions Row -->
-                    <div class="consultation-actions">
-                        <button type="submit" id="generateBtn" class="primary-btn main-cta-btn">
-                            Create My Routine →
-                        </button>
-                        <button type="button" id="cameraToggleBtn" class="secondary-ghost-btn" onclick="toggleSelfieScanner()">
-                            📷 Or scan with selfie instead
-                        </button>
+                    <div class="consultation-intro">
+                        <span class="pill-badge">Clinical Protocol Intake</span>
+                        <h2>Build Your Personalized Regimen</h2>
+                        <p class="section-desc">Select your baseline skin profile and optional medical filters. Your climate and recent lifestyle logs are factored in automatically.</p>
                     </div>
-                </form>
 
-                <!-- Clean, Quiet Secondary Selfie Scanner Drawer -->
-                <div id="selfieScannerDrawer" class="selfie-drawer hidden">
-                    <div class="selfie-drawer-inner" id="photoAnalysisCard">
-                        <div class="drawer-header">
-                            <h3>📷 Selfie Skin Assessment</h3>
-                            <p>Capture or upload a clear photo in good light to let AI detect your barrier condition.</p>
+                    <form id="skinForm" onsubmit="handleAnalyze(event)">
+                        <!-- Hidden backing select elements for JS and backend API compatibility -->
+                        <div class="visually-hidden" aria-hidden="true">
+                            <label for="skinType">Skin Type Select</label>
+                            <select id="skinType" required tabindex="-1">
+                                <option value="dry">Dry</option>
+                                <option value="normal" selected>Normal</option>
+                                <option value="oily">Oily</option>
+                                <option value="sensitive">Sensitive</option>
+                                <option value="combination">Combination</option>
+                            </select>
+                            <label for="primaryConcern">Primary Concern Select</label>
+                            <select id="primaryConcern" required tabindex="-1">
+                                <option value="acne">Acne &amp; Blemishes</option>
+                                <option value="dryness" selected>Dryness &amp; Flaking</option>
+                                <option value="hyperpigmentation">Dark Spots / Glow</option>
+                                <option value="aging">Anti-Aging</option>
+                                <option value="redness">Redness / Calm</option>
+                            </select>
                         </div>
 
-                        <div class="camera-container" id="cameraContainer">
-                            <div class="camera-viewport-wrap" id="cameraViewportWrap">
-                                <div id="cameraPlaceholder" class="camera-placeholder">
-                                    <span class="placeholder-icon">📸</span>
-                                    <p>Camera Standby</p>
-                                    <small>Click "Open Camera" below or upload a photo</small>
-                                </div>
-                                <video id="cameraPreview" autoplay playsinline class="camera-preview hidden"></video>
-                                <div class="viewfinder-overlay hidden" id="viewfinderOverlay">
-                                    <div class="face-guide"></div>
-                                </div>
+                        <!-- Step 1: Skin Type Grid -->
+                        <div class="consultation-step">
+                            <div class="step-title-row">
+                                <span class="step-badge-circle mono-metric">01</span>
+                                <h3 class="step-heading">Baseline Skin Biome</h3>
                             </div>
-                            <canvas id="captureCanvas" class="hidden" style="display:none;"></canvas>
+                            <div class="skin-cards-grid tech-pill-group" data-target="skinType" role="group" aria-label="Select skin type">
+                                <button type="button" class="skin-card selectable-tile tech-pill" data-value="dry" onclick="selectCardOption('skinType', 'dry', this)">
+                                    <div class="card-check-icon" aria-hidden="true">
+                                        <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="card-icon" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="card-info">
+                                        <span class="card-title">Dry</span>
+                                        <span class="card-caption">Tight or flaky barrier</span>
+                                    </div>
+                                </button>
 
-                            <div class="camera-controls">
-                                <button type="button" id="startCameraBtn" class="action-btn" onclick="startCamera()">📷 Open Camera</button>
-                                <button type="button" id="captureBtn" class="primary-btn hidden" onclick="captureSelfie()">Take Photo</button>
-                                <button type="button" id="retakeBtn" class="action-btn hidden" onclick="retakePhoto()">🔄 Retake</button>
-                                <button type="button" id="stopCameraBtn" class="action-btn hidden" onclick="stopCamera()">⏹ Close</button>
+                                <button type="button" class="skin-card selectable-tile tech-pill active" data-value="normal" onclick="selectCardOption('skinType', 'normal', this)">
+                                    <div class="card-check-icon" aria-hidden="true">
+                                        <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="card-icon" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="9"></circle>
+                                            <path d="M9 12l2 2 4-4"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="card-info">
+                                        <span class="card-title">Normal</span>
+                                        <span class="card-caption">Balanced sebum &amp; water</span>
+                                    </div>
+                                </button>
+
+                                <button type="button" class="skin-card selectable-tile tech-pill" data-value="oily" onclick="selectCardOption('skinType', 'oily', this)">
+                                    <div class="card-check-icon" aria-hidden="true">
+                                        <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="card-icon" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="4"></circle>
+                                            <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="card-info">
+                                        <span class="card-title">Oily</span>
+                                        <span class="card-caption">Excess sebum &amp; shine</span>
+                                    </div>
+                                </button>
+
+                                <button type="button" class="skin-card selectable-tile tech-pill" data-value="sensitive" onclick="selectCardOption('skinType', 'sensitive', this)">
+                                    <div class="card-check-icon" aria-hidden="true">
+                                        <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="card-icon" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="card-info">
+                                        <span class="card-title">Sensitive</span>
+                                        <span class="card-caption">Reactive or flushed</span>
+                                    </div>
+                                </button>
+
+                                <button type="button" class="skin-card selectable-tile tech-pill" data-value="combination" onclick="selectCardOption('skinType', 'combination', this)">
+                                    <div class="card-check-icon" aria-hidden="true">
+                                        <svg class="check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="card-icon" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                                            <line x1="12" y1="4" x2="12" y2="20"></line>
+                                        </svg>
+                                    </div>
+                                    <div class="card-info">
+                                        <span class="card-title">Combination</span>
+                                        <span class="card-caption">Oily T-zone, dry cheeks</span>
+                                    </div>
+                                </button>
                             </div>
                         </div>
 
-                        <div class="drawer-divider">
-                            <span>OR UPLOAD A CLEAR PHOTO</span>
+                        <!-- Step 2: Primary Focus / Concern Pills -->
+                        <div class="consultation-step">
+                            <div class="step-title-row">
+                                <span class="step-badge-circle mono-metric">02</span>
+                                <h3 class="step-heading">Primary Dermatological Focus</h3>
+                            </div>
+                            <div class="concern-pills-wrap tech-pill-group" data-target="primaryConcern" role="group" aria-label="Select primary skin concern">
+                                <button type="button" class="concern-pill selectable-tile tech-pill concern-chip chip-btn" data-value="acne" onclick="selectCardOption('primaryConcern', 'acne', this)">
+                                    Acne &amp; Blemishes
+                                </button>
+                                <button type="button" class="concern-pill selectable-tile tech-pill concern-chip chip-btn active" data-value="dryness" onclick="selectCardOption('primaryConcern', 'dryness', this)">
+                                    Dryness &amp; Flaking
+                                </button>
+                                <button type="button" class="concern-pill selectable-tile tech-pill concern-chip chip-btn" data-value="hyperpigmentation" onclick="selectCardOption('primaryConcern', 'hyperpigmentation', this)">
+                                    Dark Spots &amp; Tone
+                                </button>
+                                <button type="button" class="concern-pill selectable-tile tech-pill concern-chip chip-btn" data-value="aging" onclick="selectCardOption('primaryConcern', 'aging', this)">
+                                    Fine Lines &amp; Elasticity
+                                </button>
+                                <button type="button" class="concern-pill selectable-tile tech-pill concern-chip chip-btn" data-value="redness" onclick="selectCardOption('primaryConcern', 'redness', this)">
+                                    Redness &amp; Barrier Calm
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="upload-dropzone" id="uploadDropzone">
-                            <input type="file" id="selfieUploadInput" accept="image/*" onchange="handlePhotoUpload(event)" />
-                            <label for="selfieUploadInput" class="upload-dropzone-label">
-                                <span class="upload-icon">📁</span>
-                                <div>
-                                    <strong>Select Image or Drop File</strong>
-                                    <p>JPG, PNG, or WEBP supported</p>
+                        <!-- Clinical Safety Gate -->
+                        <div id="safetyGateBox" class="safety-gate-box" role="region" aria-labelledby="safetyGateHeading">
+                            <div class="safety-gate-header">
+                                <span class="safety-gate-title" id="safetyGateHeading">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                        <path d="M9 12l2 2 4-4"></path>
+                                    </svg>
+                                    <span>Clinical Safety Gate &amp; Contraindications</span>
+                                </span>
+                                <span class="safety-gate-note">Deterministic post-processing filter (optional)</span>
+                            </div>
+
+                            <div class="safety-gate-controls">
+                                <label class="safety-toggle-pill" for="pregnancySafeToggle">
+                                    <input type="checkbox" id="pregnancySafeToggle" class="safety-switch-input" role="switch" aria-checked="false" onchange="this.setAttribute('aria-checked', String(this.checked))" />
+                                    <span class="safety-switch-track" aria-hidden="true"></span>
+                                    <span class="safety-toggle-text">Pregnant / Nursing Safe (Blocks retinoids &amp; hydroquinone)</span>
+                                </label>
+
+                                <div class="allergy-chips-wrap" role="group" aria-label="Sensitizer and allergen exclusions">
+                                    <button type="button" class="allergy-chip chip-btn selectable-tile" data-allergy="salicylates" aria-pressed="false" onclick="setTimeout(() => this.setAttribute('aria-pressed', String(this.classList.contains('active'))), 0)">Salicylates / Aspirin (No BHA)</button>
+                                    <button type="button" class="allergy-chip chip-btn selectable-tile" data-allergy="fragrance" aria-pressed="false" onclick="setTimeout(() => this.setAttribute('aria-pressed', String(this.classList.contains('active'))), 0)">Fragrance &amp; Essential Oils</button>
+                                    <button type="button" class="allergy-chip chip-btn selectable-tile" data-allergy="nuts" aria-pressed="false" onclick="setTimeout(() => this.setAttribute('aria-pressed', String(this.classList.contains('active'))), 0)">Nuts / Almonds (No Mandelic)</button>
+                                    <button type="button" class="allergy-chip chip-btn selectable-tile" data-allergy="rosacea" aria-pressed="false" onclick="setTimeout(() => this.setAttribute('aria-pressed', String(this.classList.contains('active'))), 0)">High Sensitivity / Rosacea</button>
                                 </div>
-                            </label>
+                            </div>
                         </div>
 
-                        <div id="photoPreviewContainer" class="photo-preview-container hidden">
-                            <div class="preview-badge">✓ Photo Ready</div>
-                            <img id="selfiePreviewImg" class="photo-preview-img" alt="Captured selfie" />
+                        <!-- Actions Row -->
+                        <div class="consultation-actions">
+                            <button type="submit" id="generateBtn" class="primary-btn main-cta-btn">
+                                <span>Create My Routine</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </button>
+                            <button type="button" id="cameraToggleBtn" class="secondary-ghost-btn" onclick="toggleSelfieScanner()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                    <circle cx="12" cy="13" r="4"></circle>
+                                </svg>
+                                <span>Analyze With Facial Photo</span>
+                            </button>
                         </div>
+                    </form>
 
-                        <button type="button" id="analyzePhotoBtn" class="primary-btn analyze-photo-btn hidden" onclick="analyzePhoto()">
-                            ✨ Scan Photo &amp; Generate Routine →
-                        </button>
+                    <!-- Secondary Facial Photo / Camera Analysis Drawer -->
+                    <div id="selfieScannerDrawer" class="selfie-drawer hidden">
+                        <div class="selfie-drawer-inner" id="photoAnalysisCard">
+                            <div class="drawer-header">
+                                <h3>Visual Skin Photo Assessment</h3>
+                                <p>Capture or upload a clear, evenly lit photo so the clinical vision model can assess barrier signs.</p>
+                            </div>
+
+                            <div class="camera-container" id="cameraContainer">
+                                <div class="camera-viewport-wrap" id="cameraViewportWrap">
+                                    <div id="cameraPlaceholder" class="camera-placeholder">
+                                        <span class="placeholder-icon" aria-hidden="true">
+                                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                                <circle cx="12" cy="13" r="4"></circle>
+                                            </svg>
+                                        </span>
+                                        <p class="camera-placeholder-title">Camera Standby</p>
+                                        <small>Select "Open Camera" below or upload an existing image</small>
+                                    </div>
+                                    <video id="cameraPreview" autoplay playsinline class="camera-preview hidden"></video>
+                                    <div class="viewfinder-overlay hidden" id="viewfinderOverlay" aria-hidden="true">
+                                        <div class="face-guide"></div>
+                                    </div>
+                                </div>
+                                <canvas id="captureCanvas" class="hidden" style="display:none;"></canvas>
+
+                                <div class="camera-controls">
+                                    <button type="button" id="startCameraBtn" class="action-btn" onclick="startCamera()">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                            <circle cx="12" cy="13" r="4"></circle>
+                                        </svg>
+                                        <span>Open Camera</span>
+                                    </button>
+                                    <button type="button" id="captureBtn" class="primary-btn hidden" onclick="captureSelfie()">Capture Frame</button>
+                                    <button type="button" id="retakeBtn" class="action-btn hidden" onclick="retakePhoto()">Retake Photo</button>
+                                    <button type="button" id="stopCameraBtn" class="ghost-btn hidden" onclick="stopCamera()">Close Camera</button>
+                                </div>
+                            </div>
+
+                            <div class="drawer-divider">
+                                <span>OR UPLOAD A PHOTO FILE</span>
+                            </div>
+
+                            <div class="upload-dropzone" id="uploadDropzone">
+                                <input type="file" id="selfieUploadInput" accept="image/*" onchange="handlePhotoUpload(event)" />
+                                <label for="selfieUploadInput" class="upload-dropzone-label">
+                                    <span class="upload-icon" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                            <polyline points="17 8 12 3 7 8"></polyline>
+                                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                                        </svg>
+                                    </span>
+                                    <span class="upload-dropzone-copy">
+                                        <strong>Select Image File</strong>
+                                        <small>JPG, PNG, or WEBP supported</small>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div id="photoPreviewContainer" class="photo-preview-container hidden">
+                                <div class="preview-badge">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                    <span>Photo Ready for Scan</span>
+                                </div>
+                                <img id="selfiePreviewImg" class="photo-preview-img" alt="Captured or uploaded facial skin preview" />
+                            </div>
+
+                            <div class="analyze-photo-actions">
+                                <button type="button" id="analyzePhotoBtn" class="primary-btn analyze-photo-btn hidden" onclick="analyzePhoto()">
+                                    <span>Scan Photo &amp; Generate Routine</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        <polyline points="12 5 19 12 12 19"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
         </section> <!-- End #view-consult -->
 
-        <!-- View 3: Active Regimen & Adherence Tracker -->
-        <section id="view-regimen" class="app-view">
+        <!-- View 3: Active Regimen & Adherence Tracker (#view-regimen) -->
+        <section id="view-regimen" class="app-view" aria-labelledby="regimenViewTitle">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Back to Skin Overview</span>
+                </button>
                 <div class="subview-heading-group">
-                    <h2 class="subview-title">Active Regimen &amp; Adherence</h2>
-                    <p class="subview-subtitle">Your clinical morning/evening routine protocol and daily streak metrics.</p>
+                    <h1 id="regimenViewTitle" class="subview-title">Active Regimen &amp; Adherence</h1>
+                    <p class="subview-subtitle">Clinical morning/evening step protocol, vanity shelf bindings, snapshot archive, and daily streak tracking.</p>
                 </div>
             </div>
 
-            <!-- 2. Simplified Routine Results Output -->
-            <section id="routineResults" class="routine-results-section">
+            <!-- Routine Results Output -->
+            <section id="routineResults" class="routine-results-section" aria-labelledby="routineTitle">
                 <div class="results-container">
                     <div class="results-header-clean">
                         <div class="results-header-text">
-                            <span class="pill-badge">Custom Plan</span>
+                            <span class="pill-badge">Prescribed Protocol</span>
                             <h2 id="routineTitle">Your Prescribed Routine</h2>
                             <p id="routineSubtitle" class="section-desc">Tailored daily morning and evening protocol.</p>
                         </div>
                         <div class="results-header-actions">
                             <button type="button" class="secondary-ghost-btn climate-jump-btn" data-target="climate">
-                                ⛅ Check UV &amp; Climate Telemetry
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="4"></circle>
+                                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"></path>
+                                </svg>
+                                <span>Climate &amp; UV Telemetry</span>
                             </button>
                             <button type="button" id="adoptRegimenBtn" class="primary-btn adopt-regimen-btn" onclick="adoptCurrentRegimen()">
-                                ✨ Adopt This Routine
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>Adopt This Routine</span>
                             </button>
                             <button type="button" id="exportSummaryBtn" class="secondary-ghost-btn export-summary-btn" onclick="exportDermatologistSummary()">
-                                📄 Export Dermatologist Summary
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                </svg>
+                                <span>Export Dermatologist Summary</span>
                             </button>
                         </div>
                     </div>
 
                     <!-- Skeleton Loader -->
-                    <div id="resultsSkeleton" class="skeleton-wrapper hidden">
+                    <div id="resultsSkeleton" class="skeleton-wrapper hidden" aria-hidden="true">
                         <div class="skeleton-card"></div>
                         <div class="skeleton-card"></div>
                     </div>
 
-                    <!-- Real Content -->
+                    <!-- Real Routine Content -->
                     <div id="resultsContent">
                         <div id="routineOutput" class="routine-output">
                             <div class="routine-cards-grid">
                                 <!-- Morning Routine Card -->
                                 <div class="routine-card routine-col am-card">
                                     <div class="routine-card-header">
-                                        <div class="routine-pill am-pill">☀️ Morning Routine</div>
+                                        <div class="routine-pill am-pill">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <circle cx="12" cy="12" r="4"></circle>
+                                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"></path>
+                                            </svg>
+                                            <span>Morning Routine (AM)</span>
+                                        </div>
                                         <span class="routine-meta">Protect &amp; Hydrate</span>
                                     </div>
                                     <ul id="amStepsList" class="routine-steps-list"></ul>
@@ -896,7 +1050,12 @@
                                 <!-- Evening Routine Card -->
                                 <div class="routine-card routine-col pm-card">
                                     <div class="routine-card-header">
-                                        <div class="routine-pill pm-pill">🌙 Evening Routine</div>
+                                        <div class="routine-pill pm-pill">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                                            </svg>
+                                            <span>Evening Routine (PM)</span>
+                                        </div>
                                         <span class="routine-meta">Repair &amp; Restore</span>
                                     </div>
                                     <ul id="pmStepsList" class="routine-steps-list"></ul>
@@ -904,26 +1063,30 @@
                             </div>
                         </div>
 
-                        <!-- Bottom Adopt Banner -->
+                        <!-- Adopt Banner -->
                         <div class="adopt-banner-card">
                             <div class="adopt-banner-text">
-                                <h4>Ready to start your journey?</h4>
-                                <p>Sync these morning and evening steps directly to your daily routine checklist below.</p>
+                                <h3>Sync to Daily Adherence Checklist</h3>
+                                <p>Bind these AM and PM steps directly into your daily tracking checklist below.</p>
                             </div>
                             <button type="button" class="primary-btn adopt-banner-btn" onclick="adoptCurrentRegimen()">
-                                ✨ Adopt This Routine to Daily Tracker
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M9 11l3 3L21 5"></path>
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                                </svg>
+                                <span>Adopt to Daily Tracker</span>
                             </button>
                         </div>
 
                         <!-- Saved Routine Snapshots History Panel -->
-                        <div id="routineHistoryPanel" class="routine-history-panel card">
+                        <div id="routineHistoryPanel" class="routine-history-panel card" role="region" aria-labelledby="routineHistoryHeading">
                             <div class="routine-history-header">
                                 <div>
-                                    <span class="pill-badge">Seasonal Archive</span>
-                                    <h3>📅 Saved Routine Snapshots</h3>
+                                    <span class="pill-badge">Protocol Archive</span>
+                                    <h3 id="routineHistoryHeading">Saved Routine Snapshots</h3>
                                     <p class="section-desc">Restore previously generated protocols and safety-filtered regimens.</p>
                                 </div>
-                                <span id="routineHistoryCount" class="history-count-pill">0 Saved</span>
+                                <span id="routineHistoryCount" class="history-count-pill mono-metric">0 Saved</span>
                             </div>
                             <div id="routineHistoryList" class="routine-history-list">
                                 <!-- Populated dynamically via script.js -->
@@ -933,67 +1096,75 @@
                 </div>
             </section>
 
-            <!-- 3. Daily Routine & Streak Tracker with Lifestyle Logger -->
-            <section id="routineTracker" class="tracker-section">
+            <!-- Daily Routine & Streak Tracker -->
+            <section id="routineTracker" class="tracker-section" aria-labelledby="trackerHeading">
                 <div class="tracker-card card">
                     <div class="tracker-header">
                         <div>
                             <span class="pill-badge">Daily Adherence</span>
-                            <h2>My Routine &amp; Streak</h2>
-                            <p class="section-desc">Check off your morning and evening steps to stay consistent.</p>
+                            <h2 id="trackerHeading">My Routine &amp; Streak</h2>
+                            <p class="section-desc">Check off your morning and evening steps to track clinical regimen consistency.</p>
                         </div>
                         <div class="tracker-header-right">
-                            <div class="streak-adherence-card">
-                                <div class="streak-ring-wrapper" title="30-Day Routine Adherence Ring">
-                                    <svg class="adherence-circular-svg" viewBox="0 0 60 60" width="60" height="60">
+                            <div class="streak-adherence-card" role="group" aria-labelledby="streakAdherenceLabel routineAdherencePct">
+                                <div class="streak-ring-wrapper" title="Daily Routine Adherence Ring">
+                                    <svg class="adherence-circular-svg" viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
                                         <circle class="adherence-ring-bg" cx="30" cy="30" r="24" stroke-width="5" fill="none"></circle>
                                         <circle class="adherence-ring-fill" id="routineAdherenceRing" cx="30" cy="30" r="24" stroke-width="5" fill="none" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 30 30)"></circle>
                                     </svg>
                                     <div class="streak-ring-content">
-                                        <span class="streak-icon">🔥</span>
-                                        <span class="adherence-mini-pct" id="routineAdherencePct">0%</span>
+                                        <span class="adherence-mini-pct mono-metric" id="routineAdherencePct">0%</span>
                                     </div>
                                 </div>
                                 <div class="streak-data">
-                                    <span class="streak-count"><span id="streakCount">0</span> Days</span>
-                                    <span class="streak-label">Daily Streak</span>
+                                    <span class="streak-count mono-metric"><span id="streakCount">0</span> Days</span>
+                                    <span id="streakAdherenceLabel" class="streak-label">Daily Streak</span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Feature 5: Lifestyle Historical Correlation Insight Banner -->
-                    <div id="lifestyleStreakInsight" class="streak-correlation-banner">
-                        <span class="insight-sparkle">💡</span>
+                    <!-- Lifestyle Historical Correlation Insight Banner -->
+                    <div id="lifestyleStreakInsight" class="streak-correlation-banner" aria-live="polite">
+                        <span class="insight-sparkle" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                        </span>
                         <span id="streakInsightText">Past 7 days: Breakouts correlated with High Stress / Low Sleep.</span>
                     </div>
 
-                    <!-- Daily Checklist Container (Dynamically updated when routine is adopted) -->
+                    <!-- Daily Checklist Container -->
                     <div class="tracker-checklist" id="trackerChecklistContainer">
                         <label class="check-container">
                             <input type="checkbox" id="checkAM" onchange="handleRoutineCheck('am')" />
                             <span class="check-label">
-                                <span class="check-title">☀️ Morning Routine Completed</span>
+                                <span class="check-title">Morning Routine Completed</span>
                                 <span class="check-time">Cleanse • Hydrate • SPF 50</span>
                             </span>
                         </label>
                         <label class="check-container">
                             <input type="checkbox" id="checkPM" onchange="handleRoutineCheck('pm')" />
                             <span class="check-label">
-                                <span class="check-title">🌙 Evening Routine Completed</span>
+                                <span class="check-title">Evening Routine Completed</span>
                                 <span class="check-time">Pre-Cleanse • Treatment • Barrier Moisturizer</span>
                             </span>
                         </label>
                     </div>
-                    <div id="trackerStatusMsg" class="tracker-msg"></div>
+                    <div id="trackerStatusMsg" class="tracker-msg" aria-live="polite"></div>
 
-                    <!-- Gentle Local Notifications Reminder Box -->
+                    <!-- Daily Routine Notification Reminders Box -->
                     <div class="reminder-clean-box" id="reminderCard">
                         <div class="reminder-text-wrap">
-                            <span class="reminder-bell">🔔</span>
+                            <span class="reminder-bell" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                </svg>
+                            </span>
                             <div>
                                 <strong>Daily Routine Reminders</strong>
-                                <p>Receive gentle notifications at 8:00 AM &amp; 9:00 PM to keep your streak going.</p>
+                                <p>Schedule notifications at 8:00 AM and 9:00 PM to maintain daily adherence.</p>
                             </div>
                         </div>
                         <div class="reminder-actions-wrap">
@@ -1008,94 +1179,117 @@
             </section>
         </section> <!-- End #view-regimen -->
 
-        <!-- View 4: Climate & UV Environmental Shield -->
-        <section id="view-climate" class="app-view">
+        <!-- View 4: Climate & UV Environmental Shield (#view-climate) -->
+        <section id="view-climate" class="app-view" aria-labelledby="climateViewTitle">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Back to Skin Overview</span>
+                </button>
                 <div class="subview-heading-group">
-                    <h2 class="subview-title">Climate &amp; UV Exposome Shield</h2>
-                    <p class="subview-subtitle">Real-time GPS UV radiation, ambient humidity telemetry, and barrier alerts.</p>
+                    <h1 id="climateViewTitle" class="subview-title">Climate &amp; UV Exposome Shield</h1>
+                    <p class="subview-subtitle">Real-time Open-Meteo UV radiation, ambient humidity telemetry, and barrier protection alerts.</p>
                 </div>
             </div>
+
             <div class="climate-view-card card">
                 <div class="climate-view-header">
                     <span class="pill-badge">Environmental Telemetry</span>
-                    <h2>Climate &amp; UV Environmental Shield</h2>
-                    <p class="section-desc">Live atmospheric monitoring via GPS telemetry. Automatically adapts your formulation occlusiveness, humectants, and SPF reapplication intervals to ambient conditions.</p>
+                    <h2>Live Atmospheric Barrier Monitoring</h2>
+                    <p class="section-desc">Local GPS telemetry automatically adjusts formulation occlusiveness, humectants, and SPF reapplication intervals.</p>
                 </div>
-                <div class="climate-view-body">
-                    <!-- Feature 1: Live UV Index & Climate-Adaptive Routine Badge with Animated Circular Telemetry Gauge -->
-                    <div id="climateWidget" class="climate-widget tactile-telemetry-widget">
+
+                <div class="climate-view-grid">
+                    <div id="climateWidget" class="climate-widget tactile-telemetry-widget" role="region" aria-label="Local UV and climate telemetry">
                         <div class="climate-widget-content">
                             <div class="uv-circular-gauge-box" title="UV Radiation Telemetry">
-                                <svg class="uv-gauge-svg" viewBox="0 0 44 44" width="44" height="44">
+                                <svg class="uv-gauge-svg" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
                                     <circle class="gauge-bg" cx="22" cy="22" r="18" stroke-width="3.5" fill="none"></circle>
                                     <circle class="gauge-fill" id="uvGaugeCircle" cx="22" cy="22" r="18" stroke-width="3.5" fill="none" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"></circle>
                                 </svg>
-                                <span class="uv-center-icon" aria-hidden="true">☀️</span>
+                                <span class="uv-center-icon" aria-hidden="true">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="4"></circle>
+                                        <path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path>
+                                    </svg>
+                                </span>
                             </div>
                             <div class="climate-details-col">
                                 <div class="climate-metrics">
                                     <span id="climateUVWrap" class="climate-metric climate-uv-metric" title="Current UV Index">
-                                        UV <span id="climateUVValue">--</span>
-                                        <span id="climateUVDot" class="uv-status-dot dot-low">🟢 Low</span>
+                                        UV <span id="climateUVValue" class="mono-metric">--</span>
+                                        <span id="climateUVDot" class="uv-status-dot dot-low">Low</span>
                                     </span>
-                                    <span class="climate-sep">•</span>
-                                    <span id="climateTemp" class="climate-metric" title="Local Temperature">--°C</span>
-                                    <span class="climate-sep">•</span>
-                                    <span id="climateHumidity" class="climate-metric" title="Relative Humidity">💧 --%</span>
+                                    <span class="climate-sep" aria-hidden="true">/</span>
+                                    <span id="climateTemp" class="climate-metric mono-metric" title="Local Temperature">--°C</span>
+                                    <span class="climate-sep" aria-hidden="true">/</span>
+                                    <span id="climateHumidity" class="climate-metric mono-metric" title="Relative Humidity">--% RH</span>
                                 </div>
                                 <div class="climate-action-row">
                                     <button type="button" id="detectClimateBtn" class="detect-climate-btn" onclick="detectClimate(true)" title="Detect Local Climate via GPS">
-                                        📍 Detect Local Climate
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                            <circle cx="12" cy="10" r="3"></circle>
+                                        </svg>
+                                        <span>Detect Local Climate</span>
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Feature 1: Dynamic Climate Alert Chips Container -->
-                    <div id="climateAlerts" class="climate-alerts-wrap" aria-live="polite"></div>
+                    <div class="climate-alerts-panel">
+                        <h3 class="climate-alerts-heading">Actionable Exposome Guidance</h3>
+                        <div id="climateAlerts" class="climate-alerts-wrap" aria-live="polite"></div>
+                    </div>
                 </div>
             </div>
         </section> <!-- End #view-climate -->
 
-        <!-- View 5: My Vanity Shelf & Lifestyle Logger -->
-        <section id="view-vanity" class="app-view">
+        <!-- View 5: My Vanity Shelf & Lifestyle Logger (#view-vanity) -->
+        <section id="view-vanity" class="app-view" aria-labelledby="vanityViewTitle">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Back to Skin Overview</span>
+                </button>
                 <div class="subview-heading-group">
-                    <h2 class="subview-title">My Vanity &amp; Lifestyle Logs</h2>
-                    <p class="subview-subtitle">Track Period After Opening (PAO) shelf life and correlate daily flare-up triggers.</p>
+                    <h1 id="vanityViewTitle" class="subview-title">My Vanity &amp; Lifestyle Logs</h1>
+                    <p class="subview-subtitle">Track Period After Opening (PAO) shelf stability and record daily flare-up trigger factors.</p>
                 </div>
             </div>
 
-            <!-- Feature 4: "My Vanity" Product Expiry & PAO Tracker -->
-            <section id="vanityTracker" class="vanity-section">
+            <!-- Vanity Shelf PAO Tracker -->
+            <section id="vanityTracker" class="vanity-section" aria-labelledby="vanityHeading">
                 <div class="vanity-card card">
                     <div class="vanity-header">
                         <div>
-                            <span class="pill-badge">Freshness &amp; Safety</span>
-                            <h2>My Vanity Shelf</h2>
-                            <p class="section-desc">Track Period After Opening (PAO) and eliminate expired formulations before they trigger irritation or lose efficacy.</p>
+                            <span class="pill-badge">Freshness &amp; PAO Inventory</span>
+                            <h2 id="vanityHeading">My Vanity Shelf</h2>
+                            <p class="section-desc">Track opened formulations to prevent oxidation and irritation from expired actives.</p>
                         </div>
                         <div class="vanity-stats-row">
                             <div class="vanity-stat-pill">
-                                <span class="vanity-stat-count" id="vanityTotalCount">0</span>
+                                <span class="vanity-stat-count mono-metric" id="vanityTotalCount">0</span>
                                 <span class="vanity-stat-label">Products</span>
                             </div>
                             <div class="vanity-stat-pill stat-amber">
-                                <span class="vanity-stat-count" id="vanityWarningCount">0</span>
+                                <span class="vanity-stat-count mono-metric" id="vanityWarningCount">0</span>
                                 <span class="vanity-stat-label">Expiring Soon</span>
                             </div>
                             <div class="vanity-stat-pill stat-red">
-                                <span class="vanity-stat-count" id="vanityExpiredCount">0</span>
+                                <span class="vanity-stat-count mono-metric" id="vanityExpiredCount">0</span>
                                 <span class="vanity-stat-label">Expired</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Quick-Add Form -->
                     <form id="vanityForm" class="vanity-add-form" onsubmit="handleAddVanityItem(event)">
                         <div class="vanity-form-row">
                             <div class="vanity-form-group flex-2">
@@ -1128,133 +1322,152 @@
                             </div>
                             <div class="vanity-form-group btn-col">
                                 <button type="submit" id="addVanityBtn" class="primary-btn vanity-submit-btn">
-                                    + Add to Shelf
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 5v14M5 12h14"></path>
+                                    </svg>
+                                    <span>Add to Shelf</span>
                                 </button>
                             </div>
                         </div>
                     </form>
 
-                    <!-- Shelf List Cards Grid -->
-                    <div id="vanityShelfGrid" class="vanity-shelf-grid">
+                    <div id="vanityShelfGrid" class="vanity-shelf-grid" aria-live="polite">
                         <!-- Populated dynamically via script.js -->
                     </div>
                 </div>
             </section>
 
-            <!-- Feature 5: 10-Second Daily Flare-Up & Lifestyle Logger -->
-            <div id="lifestyleLogger" class="lifestyle-logger-card card" style="margin-top: 1.5rem;">
+            <!-- Daily Flare-Up & Lifestyle Logger -->
+            <section id="lifestyleLogger" class="lifestyle-logger-card card" aria-labelledby="lifestyleHeading">
                 <div class="lifestyle-logger-header">
                     <div class="lifestyle-title-row">
-                        <span class="lifestyle-icon">⚡</span>
+                        <span class="lifestyle-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                        </span>
                         <div>
-                            <h3 class="lifestyle-heading">10-Second Daily Flare-Up &amp; Lifestyle Logger</h3>
-                            <p class="lifestyle-desc">Record key triggers alongside routine completion to isolate cause-and-effect patterns.</p>
+                            <h2 id="lifestyleHeading" class="lifestyle-heading">Daily Flare-Up &amp; Lifestyle Logger</h2>
+                            <p class="lifestyle-desc">Log key daily variables alongside adherence to surface cause-and-effect trigger patterns.</p>
                         </div>
                     </div>
                     <div class="lifestyle-badge-wrap">
-                        <span id="lifestyleStatusBadge" class="lifestyle-saved-badge hidden">✓ Saved for Today</span>
+                        <span id="lifestyleStatusBadge" class="lifestyle-saved-badge hidden" aria-live="polite">Saved for Today</span>
                     </div>
                 </div>
 
                 <form id="lifestyleForm" onsubmit="handleLifestyleSubmit(event)">
                     <div class="lifestyle-grid">
-                        <!-- Sleep Duration -->
                         <div class="lifestyle-field">
-                            <span class="field-title">😴 Sleep Duration</span>
-                            <div class="lifestyle-chips-group" id="sleepChips">
+                            <span class="field-title">Sleep Duration</span>
+                            <div class="lifestyle-chips-group" id="sleepChips" role="group" aria-label="Sleep duration">
                                 <button type="button" class="lifestyle-chip" data-field="sleep" data-value="< 6 hrs" onclick="selectLifestyleChip('sleep', '< 6 hrs', this)">&lt; 6 hrs</button>
                                 <button type="button" class="lifestyle-chip active" data-field="sleep" data-value="6–8 hrs" onclick="selectLifestyleChip('sleep', '6–8 hrs', this)">6–8 hrs</button>
                                 <button type="button" class="lifestyle-chip" data-field="sleep" data-value="8+ hrs" onclick="selectLifestyleChip('sleep', '8+ hrs', this)">8+ hrs</button>
                             </div>
                         </div>
 
-                        <!-- Stress Level -->
                         <div class="lifestyle-field">
-                            <span class="field-title">🧠 Stress Level</span>
-                            <div class="lifestyle-chips-group" id="stressChips">
+                            <span class="field-title">Stress Level</span>
+                            <div class="lifestyle-chips-group" id="stressChips" role="group" aria-label="Stress level">
                                 <button type="button" class="lifestyle-chip" data-field="stress" data-value="Low" onclick="selectLifestyleChip('stress', 'Low', this)">Low</button>
                                 <button type="button" class="lifestyle-chip active" data-field="stress" data-value="Moderate" onclick="selectLifestyleChip('stress', 'Moderate', this)">Moderate</button>
                                 <button type="button" class="lifestyle-chip" data-field="stress" data-value="High" onclick="selectLifestyleChip('stress', 'High', this)">High</button>
                             </div>
                         </div>
 
-                        <!-- Diet Triggers -->
                         <div class="lifestyle-field">
-                            <span class="field-title">🥗 Diet Triggers</span>
-                            <div class="lifestyle-checkbox-group" id="dietTriggersGroup">
+                            <span class="field-title">Diet Triggers</span>
+                            <div class="lifestyle-checkbox-group" id="dietTriggersGroup" role="group" aria-label="Dietary triggers">
                                 <label class="lifestyle-check-chip">
                                     <input type="checkbox" name="dietTrigger" value="Dairy" onchange="handleDietTriggerChange(this)" />
-                                    <span>🧀 Dairy</span>
+                                    <span>Dairy</span>
                                 </label>
                                 <label class="lifestyle-check-chip">
                                     <input type="checkbox" name="dietTrigger" value="High Sugar" onchange="handleDietTriggerChange(this)" />
-                                    <span>🍭 High Sugar</span>
+                                    <span>High Sugar</span>
                                 </label>
                                 <label class="lifestyle-check-chip">
                                     <input type="checkbox" name="dietTrigger" value="Alcohol" onchange="handleDietTriggerChange(this)" />
-                                    <span>🍷 Alcohol</span>
+                                    <span>Alcohol</span>
                                 </label>
                                 <label class="lifestyle-check-chip">
                                     <input type="checkbox" name="dietTrigger" value="None" checked onchange="handleDietTriggerChange(this)" />
-                                    <span>🌿 None</span>
+                                    <span>None</span>
                                 </label>
                             </div>
                         </div>
 
-                        <!-- Skin Feel -->
                         <div class="lifestyle-field">
-                            <span class="field-title">✨ Skin Feel Today</span>
-                            <div class="lifestyle-chips-group" id="skinFeelChips">
-                                <button type="button" class="lifestyle-chip active" data-field="skinFeel" data-value="Calm" onclick="selectLifestyleChip('skinFeel', 'Calm', this)">🌿 Calm</button>
-                                <button type="button" class="lifestyle-chip" data-field="skinFeel" data-value="Oily" onclick="selectLifestyleChip('skinFeel', 'Oily', this)">💧 Oily</button>
-                                <button type="button" class="lifestyle-chip" data-field="skinFeel" data-value="Dry / Flaky" onclick="selectLifestyleChip('skinFeel', 'Dry / Flaky', this)">🍂 Dry / Flaky</button>
-                                <button type="button" class="lifestyle-chip" data-field="skinFeel" data-value="Active Breakout" onclick="selectLifestyleChip('skinFeel', 'Active Breakout', this)">⚠️ Active Breakout</button>
+                            <span class="field-title">Skin Feel Today</span>
+                            <div class="lifestyle-chips-group" id="skinFeelChips" role="group" aria-label="Current skin condition">
+                                <button type="button" class="lifestyle-chip active" data-field="skinFeel" data-value="Calm" onclick="selectLifestyleChip('skinFeel', 'Calm', this)">Calm</button>
+                                <button type="button" class="lifestyle-chip" data-field="skinFeel" data-value="Oily" onclick="selectLifestyleChip('skinFeel', 'Oily', this)">Oily</button>
+                                <button type="button" class="lifestyle-chip" data-field="skinFeel" data-value="Dry / Flaky" onclick="selectLifestyleChip('skinFeel', 'Dry / Flaky', this)">Dry / Flaky</button>
+                                <button type="button" class="lifestyle-chip" data-field="skinFeel" data-value="Active Breakout" onclick="selectLifestyleChip('skinFeel', 'Active Breakout', this)">Active Breakout</button>
                             </div>
                         </div>
                     </div>
 
                     <div class="lifestyle-footer-row">
-                        <button type="submit" id="saveLifestyleBtn" class="action-btn save-lifestyle-btn">
-                            💾 Save Daily Lifestyle Check-In
+                        <button type="submit" id="saveLifestyleBtn" class="primary-btn save-lifestyle-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                <polyline points="7 3 7 8 15 8"></polyline>
+                            </svg>
+                            <span>Save Daily Check-In</span>
                         </button>
-                        <span class="lifestyle-auto-note">Changes auto-save with your daily streak</span>
+                        <span class="lifestyle-auto-note">Synchronizes automatically with your streak and diagnostics</span>
                     </div>
                 </form>
-            </div>
+            </section>
         </section> <!-- End #view-vanity -->
 
-        <!-- View 6: Active Ingredient Conflict & Interaction Checker + Pore Scanner -->
-        <section id="view-lab" class="app-view">
+        <!-- View 6: Ingredient Lab & Raw INCI Scanner (#view-lab) -->
+        <section id="view-lab" class="app-view" aria-labelledby="labViewTitle">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Back to Skin Overview</span>
+                </button>
                 <div class="subview-heading-group">
-                    <h2 class="subview-title">Ingredient Lab &amp; Compatibility</h2>
-                    <p class="subview-subtitle">Screen active chemical interactions and audit cosmetic decks for pore-clogging comedogens.</p>
+                    <h1 id="labViewTitle" class="subview-title">Ingredient Lab &amp; Compatibility</h1>
+                    <p class="subview-subtitle">Screen active chemical layering conflicts, pore-clogging comedogens, and full INCI product labels.</p>
                 </div>
             </div>
-            <section id="ingredientChecker" class="checker-section">
+
+            <section id="ingredientChecker" class="checker-section" aria-label="Ingredient Compatibility and Pore Tools">
                 <div class="checker-hub-container">
-                    <!-- Clean Sub-Tabs Navigation to avoid clutter -->
-                    <div class="checker-tabs-nav" role="tablist">
+                    <div class="checker-tabs-nav" role="tablist" aria-label="Ingredient screening tools">
                         <button type="button" id="tabConflictBtn" class="checker-tab active" role="tab" aria-selected="true" onclick="switchCheckerTab('conflict')">
-                            ⚡ Active Compatibility Checker
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                            <span>Active Compatibility Checker</span>
                         </button>
                         <button type="button" id="tabPoreBtn" class="checker-tab" role="tab" aria-selected="false" onclick="switchCheckerTab('pore')">
-                            🔍 Pore-Clogging Scanner
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <span>Pore-Clogging Scanner</span>
                         </button>
                     </div>
 
-                    <!-- Feature 2: Active Ingredient Conflict & Interaction Checker Card -->
-                    <div id="conflictChecker" class="checker-card card active-tab-content">
+                    <!-- Active Ingredient Compatibility Checker Card -->
+                    <div id="conflictChecker" class="checker-card card active-tab-content" role="tabpanel" aria-labelledby="tabConflictBtn">
                         <div class="checker-header">
                             <span class="pill-badge">Active Formulation Safety</span>
                             <h2>Ingredient Compatibility Checker</h2>
-                            <p class="section-desc">Cross-reference potent clinical actives before layering to prevent severe irritation, retinoid deactivation, or barrier burn.</p>
+                            <p class="section-desc">Cross-reference clinical actives before layering to prevent irritation, pH mismatch, or retinoid oxidation.</p>
                         </div>
 
                         <div class="conflict-form-container">
                             <div class="conflict-inputs-row">
-                                <!-- Active A -->
                                 <div class="conflict-col">
                                     <label for="activeA" class="conflict-label">Active A</label>
                                     <select id="activeA" class="conflict-select" onchange="handleConflictActiveChange()">
@@ -1269,19 +1482,20 @@
                                         <option value="azelaic_acid">Azelaic Acid</option>
                                         <option value="spf">Sunscreen (SPF 50)</option>
                                     </select>
-                                    <div class="conflict-chips-row" id="activeAChips">
-                                        <!-- Populated dynamically via JS -->
-                                    </div>
+                                    <div class="conflict-chips-row" id="activeAChips"></div>
                                 </div>
 
-                                <!-- Swap Col -->
                                 <div class="conflict-swap-col">
-                                    <button type="button" class="swap-actives-btn" onclick="swapConflictActives()" title="Swap Active A and Active B">
-                                        ⇄
+                                    <button type="button" class="swap-actives-btn" onclick="swapConflictActives()" title="Swap Active A and Active B" aria-label="Swap Active A and Active B">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="17 1 21 5 17 9"></polyline>
+                                            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                                            <polyline points="7 23 3 19 7 15"></polyline>
+                                            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                                        </svg>
                                     </button>
                                 </div>
 
-                                <!-- Active B -->
                                 <div class="conflict-col">
                                     <label for="activeB" class="conflict-label">Active B</label>
                                     <select id="activeB" class="conflict-select" onchange="handleConflictActiveChange()">
@@ -1296,18 +1510,16 @@
                                         <option value="azelaic_acid">Azelaic Acid</option>
                                         <option value="spf">Sunscreen (SPF 50)</option>
                                     </select>
-                                    <div class="conflict-chips-row" id="activeBChips">
-                                        <!-- Populated dynamically via JS -->
-                                    </div>
+                                    <div class="conflict-chips-row" id="activeBChips"></div>
                                 </div>
                             </div>
 
                             <div class="conflict-actions-row">
                                 <button type="button" id="checkCompatibilityBtn" class="primary-btn conflict-check-btn" onclick="checkIngredientCompatibility()">
-                                    ⚡ Check Compatibility
+                                    Check Compatibility
                                 </button>
                                 <div class="popular-pairs-wrap">
-                                    <span class="pairs-label">Popular pairings:</span>
+                                    <span class="pairs-label">Common pairs:</span>
                                     <button type="button" class="pair-quick-btn" onclick="quickCheckPair('retinol', 'aha_bha')">Retinol + AHA/BHA</button>
                                     <button type="button" class="pair-quick-btn" onclick="quickCheckPair('retinol', 'benzoyl_peroxide')">Retinol + Benzoyl Peroxide</button>
                                     <button type="button" class="pair-quick-btn" onclick="quickCheckPair('copper_peptides', 'vitamin_c')">Vit C + Copper Peptides</button>
@@ -1316,40 +1528,40 @@
                                 </div>
                             </div>
 
-                            <!-- Result Card -->
-                            <div id="compatibilityResult" class="compatibility-result-card" role="region" aria-live="polite">
-                                <!-- Populated dynamically via JS -->
-                            </div>
+                            <div id="compatibilityResult" class="compatibility-result-card" role="region" aria-live="polite"></div>
                         </div>
                     </div>
 
                     <!-- Pore-Clogging Scanner Card (Tab 2) -->
-                    <div id="poreScannerCard" class="checker-card card hidden">
+                    <div id="poreScannerCard" class="checker-card card hidden" role="tabpanel" aria-labelledby="tabPoreBtn">
                         <div class="checker-header">
-                            <span class="pill-badge">Ingredient Analysis</span>
+                            <span class="pill-badge">Comedogenicity Screening</span>
                             <h2>Pore-Clogging Scanner</h2>
-                            <p class="section-desc">Paste any cosmetic ingredient deck to screen for pore-clogging comedogens and common irritants.</p>
+                            <p class="section-desc">Paste any cosmetic ingredient deck to screen for pore-clogging comedogens and common sensitizers.</p>
                         </div>
 
                         <div class="checker-input-wrap">
+                            <label for="ingredientInput" class="visually-hidden">Cosmetic ingredient deck</label>
                             <textarea id="ingredientInput" rows="3" placeholder="Water / Aqua, Glycerin, Niacinamide, Ceramide NP, Squalane, Fragrance..."></textarea>
-                            <button type="button" class="primary-btn checker-btn" onclick="analyzeIngredients()">
-                                Scan Ingredients
-                            </button>
+                            <div class="checker-actions-end">
+                                <button type="button" class="primary-btn checker-btn" onclick="analyzeIngredients()">
+                                    Scan Ingredients
+                                </button>
+                            </div>
                         </div>
 
-                        <div id="checkerResults" class="checker-results hidden"></div>
+                        <div id="checkerResults" class="checker-results hidden" aria-live="polite"></div>
                     </div>
                 </div>
             </section>
 
             <!-- Raw INCI Label Paste Analyzer -->
-            <div id="inciScannerCard" class="checker-card card inci-scanner-card">
+            <div id="inciScannerCard" class="checker-card card inci-scanner-card" role="region" aria-labelledby="inciScannerTitle">
                 <div class="inci-scanner-header">
                     <div>
                         <span class="pill-badge">Clinical Label Audit</span>
-                        <h3>Paste Full Product Ingredient List (INCI)</h3>
-                        <p class="section-desc">Paste any comma- or semicolon-separated product INCI deck to screen for pregnancy contraindications, high-comedogenic triggers, Malassezia triggers, and common irritants.</p>
+                        <h2 id="inciScannerTitle">Paste Full Product Ingredient List (INCI)</h2>
+                        <p class="section-desc">Screen comma- or semicolon-separated INCI lists across four risk classes: pregnancy contraindications, high-comedogenic lipids, Malassezia triggers, and common irritants.</p>
                     </div>
                     <button type="button" class="secondary-ghost-btn inci-sample-btn" onclick="pasteSampleInciLabel()">
                         Paste Sample Label
@@ -1357,6 +1569,7 @@
                 </div>
 
                 <div class="inci-input-wrap">
+                    <label for="inciInputArea" class="visually-hidden">Paste full product ingredient list</label>
                     <textarea id="inciInputArea" rows="4" placeholder="Paste comma-separated ingredients from any product label (e.g., Aqua, Niacinamide, Retinol, Fragrance, Isopropyl Myristate)..."></textarea>
                     <div class="inci-actions-row">
                         <button type="button" id="scanInciBtn" class="primary-btn" onclick="analyzeInciLabel()">
@@ -1369,75 +1582,98 @@
             </div>
         </section> <!-- End #view-lab -->
 
-        <!-- View 7: Interactive Visual Skin Journey -->
-        <section id="view-journey" class="app-view">
+        <!-- View 7: Interactive Visual Skin Journey (#view-journey) -->
+        <section id="view-journey" class="app-view" aria-labelledby="journeyViewTitle">
             <div class="subview-topbar">
-                <button type="button" class="back-overview-btn" data-target="home">← Back to Skin Overview</button>
+                <button type="button" class="back-overview-btn" data-target="home">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Back to Skin Overview</span>
+                </button>
                 <div class="subview-heading-group">
-                    <h2 class="subview-title">Visual Skin Journey</h2>
-                    <p class="subview-subtitle">Interactive Day 1 vs. Day 30 split comparison to measure clinical barrier improvement.</p>
+                    <h1 id="journeyViewTitle" class="subview-title">Visual Skin Journey</h1>
+                    <p class="subview-subtitle">Interactive Day 1 vs. Day 30 split comparison to track clinical barrier improvement.</p>
                 </div>
             </div>
-            <section id="skinJourneySlider" class="journey-section">
+
+            <section id="skinJourneySlider" class="journey-section" aria-labelledby="journeyCardTitle">
                 <div class="journey-card card">
                     <div class="journey-header">
                         <div>
                             <span class="pill-badge">Visual Progression</span>
-                            <h2>Visual Skin Journey</h2>
-                            <p class="section-desc">Track real clinical barrier transformation over your 30-day regimen with interactive before-and-after comparison.</p>
+                            <h2 id="journeyCardTitle">Day 1 vs. Day 30 Split Comparison</h2>
+                            <p class="section-desc">Compare baseline erythema and texture against your updated clinical clarity over time.</p>
                         </div>
                         <div class="journey-actions">
                             <button type="button" class="secondary-ghost-btn reset-slider-btn" onclick="resetJourneyPhotos()" title="Reset to clinical demonstration photos">
-                                🔄 Reset Demo
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                                    <path d="M3 3v5h5"></path>
+                                </svg>
+                                <span>Reset Demo</span>
                             </button>
                         </div>
                     </div>
 
                     <!-- 50/50 Horizontal Drag Slider Interactive Viewer -->
                     <div class="slider-viewport-container" id="journeyViewport">
-                        <!-- Under Image: Current / Day 30 -->
                         <div class="slider-image-layer layer-after">
                             <img id="journeyAfterImg" src="" alt="Current (Day 30) skin progress" />
                             <span class="slider-tag tag-after">Day 30 (Current)</span>
                         </div>
-                        <!-- Overlay Image: Baseline / Day 1 -->
                         <div class="slider-image-layer layer-before" id="journeyBeforeLayer">
                             <img id="journeyBeforeImg" src="" alt="Baseline (Day 1) skin progress" />
                             <span class="slider-tag tag-before">Day 1 (Baseline)</span>
                         </div>
-                        <!-- Interactive Divider Handle -->
-                        <div class="slider-handle" id="journeyHandle" tabindex="0" role="slider" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" aria-label="Before and after split handle">
+                        <div class="slider-handle" id="journeyHandle" tabindex="0" role="slider" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" aria-label="Before and after split comparison slider">
                             <div class="slider-line"></div>
                             <div class="slider-button" aria-hidden="true">
-                                <span>‹</span><span>›</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
                             </div>
                         </div>
                     </div>
-                    <p class="slider-hint">⇄ Drag the circular handle left or right to compare baseline texture vs. current clarity</p>
+                    <p class="slider-hint">Drag handle or use Left/Right arrow keys to compare baseline vs. current skin clarity</p>
 
-                    <!-- Two Image Dropzones: Baseline & Current -->
+                    <!-- Dual Image Upload Dropzones -->
                     <div class="journey-dropzones-grid">
-                        <!-- Dropzone 1: Baseline -->
                         <div class="dropzone-box" id="baselineDropzone">
                             <input type="file" id="baselinePhotoInput" accept="image/*" class="visually-hidden" onchange="handleJourneyPhotoUpload(event, 'baseline')" />
                             <label for="baselinePhotoInput" class="dropzone-label">
-                                <span class="dropzone-icon">📷</span>
-                                <div class="dropzone-text">
+                                <span class="dropzone-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                        <polyline points="21 15 16 10 5 21"></polyline>
+                                    </svg>
+                                </span>
+                                <span class="dropzone-text">
                                     <strong>Upload Baseline Photo (Day 1)</strong>
                                     <small>Initial texture, redness, or barrier baseline</small>
-                                </div>
+                                </span>
                                 <span class="dropzone-action-btn">Choose File</span>
                             </label>
                         </div>
-                        <!-- Dropzone 2: Current -->
                         <div class="dropzone-box" id="currentDropzone">
                             <input type="file" id="currentPhotoInput" accept="image/*" class="visually-hidden" onchange="handleJourneyPhotoUpload(event, 'current')" />
                             <label for="currentPhotoInput" class="dropzone-label">
-                                <span class="dropzone-icon">✨</span>
-                                <div class="dropzone-text">
+                                <span class="dropzone-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                </span>
+                                <span class="dropzone-text">
                                     <strong>Upload Current Photo (Day 14 / 30)</strong>
                                     <small>Updated skin clarity after daily adherence</small>
-                                </div>
+                                </span>
                                 <span class="dropzone-action-btn">Choose File</span>
                             </label>
                         </div>
@@ -1445,8 +1681,8 @@
                 </div>
             </section>
         </section> <!-- End #view-journey -->
-        
-        <!-- Feature: Clinical Dermatologist Summary Print Report Container -->
+
+        <!-- Clinical Dermatologist Summary Print Report Container -->
         <div id="clinicalPrintReport" class="clinical-print-report" aria-hidden="true"></div>
 
     </main>
@@ -1462,8 +1698,8 @@
     </div> <!-- End .clinical-shell -->
 
     <!-- Scripts -->
-    <script src="translations.js?v=clinical5"></script>
-    <script src="script.js?v=clinical5"></script>
+    <script src="translations.js?v=clinical8"></script>
+    <script src="script.js?v=clinical8"></script>
 </body>
 
 </html>

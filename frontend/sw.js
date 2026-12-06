@@ -4,7 +4,7 @@
 //             Bypass cache completely for /api/ and /health endpoints.
 // ============================================================
 
-const CACHE_NAME = "skincare-ai-clinical-v5";
+const CACHE_NAME = "skincare-ai-clinical-v8";
 
 // Core static assets to pre-cache on install (verified real single-shell files)
 const PRECACHE_ASSETS = [
@@ -35,7 +35,7 @@ self.addEventListener("install", (event) => {
 });
 
 // ── ACTIVATE ───────────────────────────────────────────────
-// Delete all caches that do not match "skincare-ai-clinical-v5"
+// Delete all caches that do not match "skincare-ai-clinical-v8"
 self.addEventListener("activate", (event) => {
     console.log("[SW] Activate — deleting stale caches not matching", CACHE_NAME);
 
