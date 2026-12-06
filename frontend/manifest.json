@@ -3,8 +3,8 @@
     "short_name": "SkinCareAI",
     "start_url": "./index.html",
     "display": "standalone",
-    "background_color": "#F6F8FA",
-    "theme_color": "#0F766E",
+    "background_color": "#05060D",
+    "theme_color": "#00E5FF",
     "orientation": "portrait-primary",
     "icons": [
         {

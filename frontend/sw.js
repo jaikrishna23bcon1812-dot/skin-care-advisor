@@ -1,18 +1,19 @@
 // ============================================================
-//  AI Skin Care Advisor — Service Worker
+//  AI Skin Care Advisor — Service Worker (skincare-ai-clinical-v9)
 //  Strategy : Stale-While-Revalidate for local static assets,
 //             Bypass cache completely for /api/ and /health endpoints.
 // ============================================================
 
-const CACHE_NAME = "skincare-ai-clinical-v8";
+const CACHE_NAME = "skincare-ai-clinical-v9";
 
-// Core static assets to pre-cache on install (verified real single-shell files)
+// Core static assets to pre-cache on install (verified real files in frontend/)
 const PRECACHE_ASSETS = [
     "/",
     "/index.html",
-    "/style.css",
-    "/script.js",
-    "/translations.js",
+    "/style.css?v=clinical9",
+    "/script.js?v=clinical9",
+    "/command-palette.js?v=clinical9",
+    "/translations.js?v=clinical9",
     "/favicon.svg",
     "/manifest.json",
     "/icon-192.png",
@@ -29,13 +30,13 @@ self.addEventListener("install", (event) => {
         caches
             .open(CACHE_NAME)
             .then((cache) => cache.addAll(PRECACHE_ASSETS))
-            .then(() => self.skipWaiting()) // activate immediately
+            .then(() => self.skipWaiting())
             .catch((err) => console.error("[SW] Pre-cache failed:", err))
     );
 });
 
 // ── ACTIVATE ───────────────────────────────────────────────
-// Delete all caches that do not match "skincare-ai-clinical-v8"
+// Delete all caches that do not match "skincare-ai-clinical-v9"
 self.addEventListener("activate", (event) => {
     console.log("[SW] Activate — deleting stale caches not matching", CACHE_NAME);
 
@@ -67,25 +68,24 @@ self.addEventListener("fetch", (event) => {
 
     // 1. Bypass cache completely for /api/ and /health endpoints
     if (url.pathname.startsWith("/api") || url.pathname === "/health" || url.pathname.startsWith("/health")) {
-        return; // Direct network request without caching
+        return;
     }
 
-    // 2. Skip non-GET requests (POST/PUT/DELETE must go to network)
+    // 2. Skip non-GET requests
     if (request.method !== "GET") return;
 
     // 3. Skip cross-origin requests
     if (url.origin !== self.location.origin) return;
 
-    // 4. Stale-While-Revalidate for local static assets (index.html, style.css, script.js, etc.)
+    // 4. Stale-While-Revalidate for local static assets
     event.respondWith(staleWhileRevalidate(request));
 });
 
-// Stale-While-Revalidate strategy:
-// Return cached version immediately for speed, while simultaneously
-// fetching from network to update the cache for subsequent visits.
 async function staleWhileRevalidate(request) {
     const cache = await caches.open(CACHE_NAME);
-    const cachedResponse = await cache.match(request);
+    const cachedResponse =
+        (await cache.match(request)) ||
+        (await cache.match(request, { ignoreSearch: true }));
 
     const networkFetchPromise = fetch(request)
         .then((networkResponse) => {
@@ -99,20 +99,17 @@ async function staleWhileRevalidate(request) {
             return null;
         });
 
-    // If cached response exists, return it immediately (stale)
     if (cachedResponse) {
         return cachedResponse;
     }
 
-    // If not in cache, wait for network response
     const networkResponse = await networkFetchPromise;
     if (networkResponse) {
         return networkResponse;
     }
 
-    // Offline fallback for navigation
     if (request.mode === "navigate") {
-        const fallback = await cache.match("/index.html");
+        const fallback = await cache.match("/index.html", { ignoreSearch: true });
         if (fallback) return fallback;
     }
 
