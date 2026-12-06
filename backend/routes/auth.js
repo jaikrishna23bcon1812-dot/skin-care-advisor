@@ -458,64 +458,157 @@ router.get("/me", authenticateToken, async (req, res) => {
     }
 });
 
-// PUT /api/auth/sync (Accepts { vanity, lifestyleLogs, progressPhotos, routineHistory } and merges/updates MongoDB)
+// PUT /api/auth/sync (Hardened idempotent cloud sync with validation & caps)
 router.put("/sync", authenticateToken, async (req, res) => {
     try {
-        const { vanity, lifestyleLogs, progressPhotos, routineHistory, streak, lastStreakDate, amCompleted, pmCompleted } = req.body;
+        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+            return res.status(400).json({ error: "Invalid sync payload" });
+        }
+
+        const {
+            vanity,
+            lifestyleLogs,
+            progressPhotos,
+            routineHistory,
+            streak,
+            lastStreakDate,
+            amCompleted,
+            pmCompleted,
+            syncTimestamp
+        } = req.body;
+
+        if (vanity !== undefined && !Array.isArray(vanity)) {
+            return res.status(400).json({ error: "Field 'vanity' must be an array" });
+        }
+        if (lifestyleLogs !== undefined && !Array.isArray(lifestyleLogs)) {
+            return res.status(400).json({ error: "Field 'lifestyleLogs' must be an array" });
+        }
+        if (routineHistory !== undefined && !Array.isArray(routineHistory)) {
+            return res.status(400).json({ error: "Field 'routineHistory' must be an array" });
+        }
+        if (progressPhotos !== undefined && (typeof progressPhotos !== "object" || progressPhotos === null || Array.isArray(progressPhotos))) {
+            return res.status(400).json({ error: "Field 'progressPhotos' must be an object" });
+        }
+
+        const existingUser = await findUserById(req.user.id);
+        if (!existingUser) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        // Last-write-wins timestamp guard for concurrent devices
+        const incomingTs = syncTimestamp ? new Date(syncTimestamp).getTime() : null;
+        const currentSyncedTs = existingUser.lastSyncedAt ? new Date(existingUser.lastSyncedAt).getTime() : 0;
+        if (incomingTs && !Number.isNaN(incomingTs) && currentSyncedTs && incomingTs < currentSyncedTs) {
+            const cleanExisting = existingUser.toObject ? existingUser.toObject() : { ...existingUser };
+            delete cleanExisting.password;
+            return res.status(200).json({
+                ok: true,
+                staleIgnored: true,
+                syncedAt: new Date(currentSyncedTs).toISOString(),
+                message: "Server holds a newer sync state",
+                vanity: existingUser.vanity || [],
+                lifestyleLogs: existingUser.lifestyleLogs || [],
+                progressPhotos: existingUser.progressPhotos || { baseline: "", current: "" },
+                routineHistory: existingUser.routineHistory || [],
+                streak: existingUser.streak,
+                lastStreakDate: existingUser.lastStreakDate,
+                amCompleted: existingUser.amCompleted,
+                pmCompleted: existingUser.pmCompleted,
+                user: cleanExisting
+            });
+        }
+
         const updateFields = {};
+        const clampStr = (val, maxLen = 160) => String(val ?? "").trim().slice(0, maxLen);
 
         if (Array.isArray(vanity)) {
-            updateFields.vanity = vanity.map(item => ({
-                name: String(item.name || ""),
-                category: String(item.category || ""),
-                pao: Number(item.pao ?? item.paoMonths ?? 6),
-                dateOpened: String(item.dateOpened || "")
-            }));
+            if (vanity.length > 100) {
+                return res.status(400).json({ error: "Vanity shelf exceeds maximum limit of 100 items" });
+            }
+            updateFields.vanity = vanity
+                .filter(item => item && typeof item === "object")
+                .slice(0, 50)
+                .map(item => {
+                    const paoRaw = Number(item.pao ?? item.paoMonths ?? 6);
+                    return {
+                        name: clampStr(item.name, 140),
+                        category: clampStr(item.category, 60),
+                        pao: Number.isFinite(paoRaw) && paoRaw > 0 && paoRaw <= 60 ? paoRaw : 6,
+                        dateOpened: clampStr(item.dateOpened, 32)
+                    };
+                });
         }
 
         if (Array.isArray(lifestyleLogs)) {
-            updateFields.lifestyleLogs = lifestyleLogs.map(log => ({
-                date: String(log.date || ""),
-                sleep: String(log.sleep || ""),
-                stress: String(log.stress || ""),
-                triggers: Array.isArray(log.triggers) ? log.triggers.map(String) : (Array.isArray(log.dietTriggers) ? log.dietTriggers.map(String) : []),
-                feel: String(log.feel || log.skinFeel || "")
-            }));
+            if (lifestyleLogs.length > 180) {
+                return res.status(400).json({ error: "Lifestyle logs exceed maximum limit of 180 entries" });
+            }
+            updateFields.lifestyleLogs = lifestyleLogs
+                .filter(log => log && typeof log === "object")
+                .slice(-90)
+                .map(log => {
+                    const triggersRaw = Array.isArray(log.triggers)
+                        ? log.triggers
+                        : (Array.isArray(log.dietTriggers) ? log.dietTriggers : []);
+                    return {
+                        date: clampStr(log.date, 32),
+                        sleep: clampStr(log.sleep, 32),
+                        stress: clampStr(log.stress, 32),
+                        triggers: triggersRaw.slice(0, 8).map(t => clampStr(t, 40)),
+                        feel: clampStr(log.feel || log.skinFeel, 40)
+                    };
+                });
         }
 
         if (progressPhotos && typeof progressPhotos === "object") {
-            const currentPhotos = {};
-            if (progressPhotos.baseline !== undefined) currentPhotos.baseline = String(progressPhotos.baseline);
-            if (progressPhotos.current !== undefined) currentPhotos.current = String(progressPhotos.current);
-            updateFields.progressPhotos = currentPhotos;
+            const baseline = progressPhotos.baseline !== undefined ? String(progressPhotos.baseline) : (existingUser.progressPhotos?.baseline || "");
+            const current = progressPhotos.current !== undefined ? String(progressPhotos.current) : (existingUser.progressPhotos?.current || "");
+            if (baseline.length > 3_500_000 || current.length > 3_500_000) {
+                return res.status(400).json({ error: "Progress photo payload exceeds allowed size" });
+            }
+            updateFields.progressPhotos = { baseline, current };
         }
 
         if (Array.isArray(routineHistory)) {
-            updateFields.routineHistory = routineHistory.slice(0, 8).map(snap => ({
-                id: snap.id || Date.now(),
-                date: String(snap.date || ""),
-                skinType: String(snap.skinType || "combination"),
-                concerns: String(snap.concerns || "barrier repair"),
-                safetyFiltered: Boolean(snap.safetyFiltered),
-                routine: {
-                    am: Array.isArray(snap.routine?.am) ? snap.routine.am.map(String) : [],
-                    pm: Array.isArray(snap.routine?.pm) ? snap.routine.pm.map(String) : []
-                }
-            }));
+            updateFields.routineHistory = routineHistory
+                .filter(snap => snap && typeof snap === "object")
+                .slice(0, 8)
+                .map(snap => ({
+                    id: snap.id || Date.now(),
+                    date: clampStr(snap.date, 40),
+                    skinType: clampStr(snap.skinType || "combination", 40),
+                    concerns: clampStr(snap.concerns || "barrier repair", 80),
+                    safetyFiltered: Boolean(snap.safetyFiltered),
+                    routine: {
+                        am: Array.isArray(snap.routine?.am) ? snap.routine.am.slice(0, 10).map(s => clampStr(s, 200)) : [],
+                        pm: Array.isArray(snap.routine?.pm) ? snap.routine.pm.slice(0, 10).map(s => clampStr(s, 200)) : []
+                    }
+                }));
         }
 
-        if (typeof streak === "number") updateFields.streak = streak;
-        if (lastStreakDate !== undefined) updateFields.lastStreakDate = lastStreakDate;
+        if (typeof streak === "number" && Number.isFinite(streak) && streak >= 0 && streak <= 36500) {
+            updateFields.streak = Math.floor(streak);
+        }
+        if (lastStreakDate !== undefined) {
+            updateFields.lastStreakDate = lastStreakDate === null ? null : clampStr(lastStreakDate, 32);
+        }
         if (typeof amCompleted === "boolean") updateFields.amCompleted = amCompleted;
         if (typeof pmCompleted === "boolean") updateFields.pmCompleted = pmCompleted;
 
-        const updatedUser = await updateUserById(req.user.id, { $set: updateFields });
+        const syncedAtDate = new Date();
+        updateFields.lastSyncedAt = syncedAtDate;
 
+        const updatedUser = await updateUserById(req.user.id, { $set: updateFields });
         if (!updatedUser) {
             return res.status(404).json({ error: "User not found" });
         }
 
+        const cleanUpdated = updatedUser.toObject ? updatedUser.toObject() : { ...updatedUser };
+        delete cleanUpdated.password;
+
         return res.status(200).json({
+            ok: true,
+            syncedAt: syncedAtDate.toISOString(),
             message: "User profile data synced successfully",
             vanity: updatedUser.vanity || [],
             lifestyleLogs: updatedUser.lifestyleLogs || [],
@@ -525,11 +618,12 @@ router.put("/sync", authenticateToken, async (req, res) => {
             lastStreakDate: updatedUser.lastStreakDate,
             amCompleted: updatedUser.amCompleted,
             pmCompleted: updatedUser.pmCompleted,
-            user: updatedUser,
+            user: cleanUpdated,
         });
     } catch (error) {
-        console.error("Cloud sync error:", error);
-        return res.status(500).json({ error: "Failed to sync user data", details: error.message });
+        console.error("Cloud sync error:", error.message);
+        const statusCode = (error.name === "ValidationError" || error.name === "CastError") ? 400 : 500;
+        return res.status(statusCode).json({ error: "Failed to sync user data", details: error.message });
     }
 });
 
@@ -711,4 +805,6 @@ router.delete("/account", authenticateToken, async (req, res) => {
     }
 });
 
+router.authenticateToken = authenticateToken;
+router.findUserById = findUserById;
 module.exports = router;

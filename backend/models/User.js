@@ -79,6 +79,10 @@ const userSchema = new mongoose.Schema({
         type: Array,
         default: [],
     },
+    lastSyncedAt: {
+        type: Date,
+        default: null,
+    },
 });
 
 module.exports = mongoose.models.User || mongoose.model("User", userSchema);
